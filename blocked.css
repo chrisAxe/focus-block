@@ -1,230 +1,300 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+/* ─── Blocked Page ─── */
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  background: #f8f7f4;
-  color: #2c2c2c;
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.container {
-  text-align: center;
-  max-width: 480px;
-  padding: 48px 32px;
-}
-
-.icon { margin-bottom: 24px; color: #2c2c2c; }
-
-h1 {
-  font-size: 28px;
-  font-weight: 600;
-  margin-bottom: 12px;
-  color: #1a1a1a;
-}
-
-.subtitle {
-  font-size: 16px;
-  color: #555;
-  margin-bottom: 32px;
-  line-height: 1.5;
-}
-.subtitle strong { color: #2c2c2c; }
-
-.countdown-section {
-  background: #fff;
-  border: 1px solid #e5e3de;
-  border-radius: 12px;
   padding: 24px;
-  margin-bottom: 32px;
 }
 
-.countdown-label {
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #888;
-  margin-bottom: 8px;
+/* ─── Card ─── */
+
+.bl-card {
+  width: 100%;
+  max-width: 520px;
+  background: var(--fb-card);
+  border: 1px solid var(--fb-ink);
+  border-radius: var(--fb-radius);
+  padding: 48px 40px;
 }
 
-.countdown {
-  font-size: 24px;
+/* ─── States ─── */
+
+.bl-state { /* shown/hidden via JS */ }
+
+/* ─── Top Section ─── */
+
+.bl-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.bl-label {
+  margin-top: 16px;
+}
+
+.bl-h1 {
+  font-family: var(--fb-font-sans);
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--fb-ink);
+  margin-top: 12px;
+}
+
+.bl-body {
+  font-size: 14.5px;
+  color: var(--fb-ink-2);
+  text-align: center;
+  max-width: 380px;
+  line-height: 1.55;
+  margin-top: 12px;
+}
+
+.bl-body strong {
   font-weight: 600;
-  color: #1a1a1a;
+  color: var(--fb-ink);
+}
+
+/* ─── Icon Box (corner-tick frame) ─── */
+
+.bl-icon-box {
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bl-icon-box--accent {
+  background: var(--fb-accent-faint);
+}
+
+.bl-icon-box--warn {
+  background: var(--fb-warn-soft);
+}
+
+/* ─── Domain Chip ─── */
+
+.bl-domain-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--fb-rule);
+  background: var(--fb-card);
+  font-family: var(--fb-font-mono);
+  font-size: 12px;
+  color: var(--fb-ink);
+  margin-top: 16px;
+  border-radius: var(--fb-radius);
+}
+
+.bl-domain-chip svg {
+  flex-shrink: 0;
+  color: var(--fb-ink-3);
+}
+
+/* ─── Divider ─── */
+
+.bl-rule {
+  border: none;
+  border-top: 1px solid var(--fb-rule);
+  margin: 24px 0;
+}
+
+/* ─── Info Footer (two columns) ─── */
+
+.bl-info-footer {
+  display: flex;
+  align-items: stretch;
+  margin-bottom: 24px;
+}
+
+.bl-info-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bl-info-col--left {
+  text-align: left;
+}
+
+.bl-info-col--right {
+  text-align: right;
+}
+
+.bl-info-divider {
+  width: 1px;
+  background: var(--fb-rule);
+  margin: 0 20px;
+  align-self: stretch;
+}
+
+.bl-countdown {
+  font-family: var(--fb-font-mono);
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--fb-ink);
   font-variant-numeric: tabular-nums;
 }
 
-.reminder {
-  font-size: 14px;
-  color: #777;
-  line-height: 1.6;
-  margin-bottom: 24px;
-}
-
-.back-btn {
-  background: #2c2c2c;
-  color: #fff;
-  border: none;
-  padding: 12px 28px;
-  border-radius: 8px;
+.bl-schedule-name {
+  font-weight: 600;
   font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-.back-btn:hover { background: #444; }
-
-/* Escape actions */
-.escape-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 24px;
+  color: var(--fb-ink);
 }
 
-.escape-btn {
-  background: #fff;
-  border: 1px solid #e5e3de;
-  border-radius: 8px;
-  padding: 10px 16px;
-  font-size: 14px;
-  cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
-  text-align: left;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.escape-btn svg { flex-shrink: 0; }
-.escape-btn:hover { border-color: #999; }
-.escape-secondary { color: #555; }
-.escape-danger { color: #b44; }
-.escape-danger:hover { border-color: #b44; }
-
-/* Passphrase */
-.passphrase-section {
-  background: #fff;
-  border: 1px solid #e5e3de;
-  border-radius: 12px;
-  padding: 24px;
-  margin-bottom: 24px;
-  text-align: left;
+.bl-schedule-days {
+  color: var(--fb-ink-3);
 }
 
-.passphrase-label {
-  font-size: 14px;
-  font-weight: 500;
-  margin-bottom: 8px;
-}
+/* ─── Buttons ─── */
 
-.passphrase-reference {
-  font-size: 14px;
-  color: #888;
-  font-style: italic;
-  margin-bottom: 12px;
-  line-height: 1.5;
-  user-select: none;
-}
-
-.passphrase-input {
+.bl-btn-full {
   width: 100%;
-  border: 1px solid #ddd;
-  padding: 10px 14px;
-  border-radius: 8px;
-  font-size: 14px;
-  background: #fff;
-  color: #2c2c2c;
-  margin-bottom: 8px;
-}
-.passphrase-input:focus { outline: none; border-color: #999; }
-
-.passphrase-progress {
-  height: 4px;
-  background: #eee;
-  border-radius: 2px;
-  margin-bottom: 12px;
-  overflow: hidden;
+  height: 44px;
+  margin-top: 0;
 }
 
-.passphrase-bar {
-  height: 100%;
-  background: #2c2c2c;
-  border-radius: 2px;
-  width: 0%;
-  transition: width 0.1s;
+.bl-btn-full svg {
+  flex-shrink: 0;
 }
 
-.btn-cancel {
+.bl-link-escape {
+  display: block;
+  width: 100%;
+  text-align: center;
+  margin-top: 16px;
+  font-family: var(--fb-font-mono);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fb-ink-3);
+  text-decoration: underline;
+  text-underline-offset: 3px;
   background: none;
   border: none;
-  color: #777;
-  font-size: 13px;
   cursor: pointer;
-  text-decoration: underline;
-}
-.btn-cancel:hover { color: #2c2c2c; }
-
-/* Cooldown */
-.cooldown-section {
-  background: #fff;
-  border: 1px solid #e5e3de;
-  border-radius: 12px;
-  padding: 24px;
-  margin-bottom: 24px;
-  text-align: center;
+  padding: 4px 0;
+  transition: color 0.15s;
 }
 
-.cooldown-warning {
-  font-size: 14px;
-  color: #555;
-  margin-bottom: 16px;
-  line-height: 1.5;
+.bl-link-escape:hover {
+  color: var(--fb-ink);
 }
 
-.cooldown-timer {
-  font-size: 36px;
-  font-weight: 700;
-  color: #b44;
-  margin-bottom: 16px;
-  font-variant-numeric: tabular-nums;
+/* ─── Escape Action Rows ─── */
+
+.bl-action-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  cursor: pointer;
 }
 
-.cooldown-actions {
+.bl-action-row:hover {
+  background: var(--fb-bg-elev);
+  margin: 0 -40px;
+  padding: 16px 40px;
+}
+
+.bl-action-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bl-action-title {
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--fb-ink);
+}
+
+.bl-action-row .fb-btn {
+  flex-shrink: 0;
+  pointer-events: none; /* the whole row is clickable */
+}
+
+/* ─── Override Callout ─── */
+
+.bl-callout-wrap {
+  margin-top: 24px;
+}
+
+/* ─── Passphrase State ─── */
+
+.bl-passphrase-display {
+  font-family: var(--fb-font-mono);
+  margin-top: 24px;
+}
+
+.bl-field-group {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  align-items: center;
+  margin-top: 20px;
 }
 
-@media (prefers-color-scheme: dark) {
-  body { background: #1a1a1a; color: #e0e0e0; }
-  h1 { color: #f0f0f0; }
-  .subtitle { color: #aaa; }
-  .subtitle strong { color: #e0e0e0; }
-  .countdown-section { background: #252525; border-color: #333; }
-  .countdown-label { color: #888; }
-  .countdown { color: #f0f0f0; }
-  .reminder { color: #888; }
-  .back-btn { background: #f0f0f0; color: #1a1a1a; }
-  .back-btn:hover { background: #ddd; }
-  .icon { color: #e0e0e0; }
-  .escape-btn { background: #252525; border-color: #333; color: #ccc; }
-  .escape-btn:hover { border-color: #888; }
-  .escape-danger { color: #e66; }
-  .passphrase-section { background: #252525; border-color: #333; }
-  .passphrase-reference { color: #888; }
-  .passphrase-input { background: #1a1a1a; border-color: #444; color: #e0e0e0; }
-  .passphrase-progress { background: #333; }
-  .passphrase-bar { background: #f0f0f0; }
-  .btn-cancel { color: #888; }
-  .btn-cancel:hover { color: #e0e0e0; }
-  .cooldown-section { background: #252525; border-color: #333; }
-  .cooldown-warning { color: #aaa; }
-  .cooldown-timer { color: #e66; }
+/* ─── Progress Bar ─── */
+
+.bl-progress-track {
+  height: 4px;
+  background: var(--fb-rule-2);
+  margin-top: 16px;
+  overflow: hidden;
+  border-radius: var(--fb-radius);
+}
+
+.bl-progress-bar {
+  height: 100%;
+  background: var(--fb-accent);
+  width: 0%;
+  transition: width 0.1s;
+  border-radius: var(--fb-radius);
+}
+
+.bl-progress-bar--warn {
+  background: var(--fb-warn);
+}
+
+.bl-progress-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+/* ─── Button Pair ─── */
+
+.bl-btn-pair {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.bl-btn-flex {
+  flex: 1;
+}
+
+.bl-btn-flex:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ─── Cooldown Timer ─── */
+
+.bl-cooldown-timer {
+  font-family: var(--fb-font-mono);
+  font-size: 56px;
+  font-weight: 500;
+  color: var(--fb-warn);
+  text-align: center;
+  margin: 24px 0 0;
+  font-variant-numeric: tabular-nums;
 }

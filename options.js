@@ -23,6 +23,15 @@ async function renderSchedules() {
   const lists = await getLists();
   const container = document.getElementById('schedules-list');
   const empty = document.getElementById('schedules-empty');
+  const meta = document.getElementById('schedules-meta');
+
+  // Update meta count
+  const activeCount = schedules.filter(s => s.enabled).length;
+  if (meta) {
+    meta.textContent = schedules.length > 0
+      ? `${activeCount} ACTIVE · ENFORCED LOCALLY`
+      : '';
+  }
 
   if (schedules.length === 0) {
     container.style.display = 'none';
@@ -46,9 +55,9 @@ async function renderSchedules() {
     if (input) toggleSchedule(input.dataset.id, input.checked);
   };
 
+  const dayLetters = ['S', 'M', 'T', 'W', 'T', 'F', 'S']; // 0=Sun..6=Sat
+
   container.innerHTML = schedules.map(s => {
-    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const days = (s.days || []).map(d => dayNames[d]).join(', ') || 'Every day';
     const siteCount = (s.adHocSites || []).length;
     const listCount = (s.listIds || []).length;
     const listNames = (s.listIds || []).map(id => {
@@ -56,31 +65,59 @@ async function renderSchedules() {
       return list ? list.name : '?';
     });
 
-    let sitesDesc = '';
+    // Build details string
+    let detailParts = [`${s.startTime} - ${s.endTime}`];
     if (s.blackout) {
-      sitesDesc = 'Everything except allowed sites';
+      detailParts.push('BLACKOUT');
     } else {
-      const parts = [];
-      if (siteCount > 0) parts.push(`${siteCount} site${siteCount !== 1 ? 's' : ''}`);
-      if (listCount > 0) parts.push(listNames.map(n => esc(n)).join(', '));
-      sitesDesc = parts.join(' + ') || 'No sites';
+      const totalSites = siteCount + listNames.reduce((n, name) => {
+        const list = lists.find(l => l.name === name);
+        return n + (list ? list.sites.length : 0);
+      }, 0);
+      if (totalSites > 0) detailParts.push(`${totalSites} SITES`);
+      if (listNames.length > 0) detailParts.push(listNames.map(n => esc(n)).join(' + '));
     }
+    const detailStr = detailParts.join(' · ');
+
+    // Type chip — accent for BLOCK, ink for BLACKOUT, muted for REDIRECT
+    let typeLabel = 'BLOCK';
+    let typeChipClass = 'fb-chip--accent';
+    if (s.blackout) { typeLabel = 'BLACKOUT'; typeChipClass = 'fb-chip--ink'; }
+    else if (s.action === 'redirect') { typeLabel = 'REDIRECT'; typeChipClass = 'fb-chip--muted'; }
+
+    // Day pills — order: M T W T F S S (1,2,3,4,5,6,0)
+    const dayOrder = [1, 2, 3, 4, 5, 6, 0];
+    const scheduleDays = s.days || [];
+    const dayPillsHtml = dayOrder.map(d => {
+      const active = scheduleDays.length === 0 || scheduleDays.includes(d);
+      return `<span class="day-pill-display${active ? ' day-pill-display--active' : ''}">${dayLetters[d]}</span>`;
+    }).join('');
 
     const escapedId = esc(s.id);
+    const enabledClass = s.enabled ? 'sched-card--enabled' : 'sched-card--disabled';
+    const statusLabel = s.enabled ? 'ARMED' : 'PAUSED';
+
     return `
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">${esc(s.name)}</span>
-          <div class="card-actions">
+      <div class="sched-card ${enabledClass}">
+        <div class="sched-card-body">
+          <div class="sched-card-name-row">
+            <span class="sched-card-name">${esc(s.name)}</span>
+            <span class="fb-chip sched-card-type ${typeChipClass}">${typeLabel}</span>
+          </div>
+          <div class="sched-card-details">${detailStr}</div>
+          <div class="sched-card-days">${dayPillsHtml}</div>
+        </div>
+        <div class="sched-card-right">
+          <span class="sched-card-status">${statusLabel}</span>
+          <label class="toggle">
+            <input type="checkbox" ${s.enabled ? 'checked' : ''} data-action="toggle" data-id="${escapedId}">
+            <span class="toggle-slider"></span>
+          </label>
+          <div class="sched-card-actions">
             <button class="icon-btn" data-action="edit" data-id="${escapedId}" title="Edit">${icon('pencil')}</button>
             <button class="icon-btn" data-action="delete" data-id="${escapedId}" title="Delete">${icon('trash')}</button>
-            <label class="toggle">
-              <input type="checkbox" ${s.enabled ? 'checked' : ''} data-action="toggle" data-id="${escapedId}">
-              <span class="toggle-slider"></span>
-            </label>
           </div>
         </div>
-        <div class="card-subtitle">${days} · ${s.startTime}–${s.endTime} · ${s.action === 'redirect' ? 'redirect' : 'block page'} · ${sitesDesc}</div>
       </div>
     `;
   }).join('');
@@ -114,6 +151,7 @@ window.toggleSchedule = async function(id, enabled) {
   schedule.enabled = enabled;
   await saveSchedule(schedule);
   chrome.runtime.sendMessage({ type: 'refreshRules' });
+  renderSchedules();
 };
 
 window.removeSchedule = async function(id) {
@@ -138,7 +176,7 @@ function openScheduleModal(schedule) {
   document.getElementById('sched-name').value = schedule ? schedule.name : '';
 
   const days = schedule ? (schedule.days || []) : [1, 2, 3, 4, 5];
-  document.querySelectorAll('.day-chip').forEach(chip => {
+  document.querySelectorAll('.day-pill').forEach(chip => {
     chip.classList.toggle('active', days.includes(Number(chip.dataset.day)));
   });
 
@@ -175,7 +213,7 @@ function closeScheduleModal() {
 function renderModalSites() {
   const container = document.getElementById('sched-site-chips');
   container.innerHTML = modalSites.map((site, i) => `
-    <span class="chip">${esc(site)}<button class="chip-remove" onclick="removeModalSite(${i})">&times;</button></span>
+    <span class="fb-chip">${esc(site)}<button class="chip-remove" onclick="removeModalSite(${i})">&times;</button></span>
   `).join('');
 }
 
@@ -193,11 +231,11 @@ async function renderModalListChips() {
   const available = allLists.filter(l => !modalListIds.includes(l.id));
 
   let html = attached.map(l => `
-    <span class="chip chip-list-ref">${esc(l.name)} · ${l.sites.length} sites<button class="chip-remove" onclick="detachList('${l.id}')">&times;</button></span>
+    <span class="fb-chip chip-list-ref">${esc(l.name)} · ${l.sites.length} sites<button class="chip-remove" onclick="detachList('${l.id}')">&times;</button></span>
   `).join('');
 
   if (available.length > 0) {
-    html += `<select class="input" style="width:auto;padding:4px 8px;font-size:13px" onchange="attachList(this.value);this.selectedIndex=0">
+    html += `<select class="fb-field" style="width:auto;padding:4px 8px;font-size:13px;height:auto" onchange="attachList(this.value);this.selectedIndex=0">
       <option value="">+ attach list</option>
       ${available.map(l => `<option value="${l.id}">${esc(l.name)} (${l.sites.length})</option>`).join('')}
     </select>`;
@@ -239,13 +277,13 @@ function updateOvernightHint() {
 function updateSummary() {
   const name = document.getElementById('sched-name').value || 'Untitled';
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const activeDays = [...document.querySelectorAll('.day-chip.active')].map(c => dayNames[Number(c.dataset.day)]);
+  const activeDays = [...document.querySelectorAll('.day-pill.active')].map(c => dayNames[Number(c.dataset.day)]);
   const start = document.getElementById('sched-start').value || '09:00';
   const end = document.getElementById('sched-end').value || '17:00';
   const isBlackout = document.getElementById('sched-blackout').checked;
 
   const daysStr = activeDays.length === 7 ? 'Every day' :
-    activeDays.length === 5 && [1,2,3,4,5].every(d => document.querySelector(`.day-chip[data-day="${d}"]`).classList.contains('active')) ? 'Weekdays' :
+    activeDays.length === 5 && [1,2,3,4,5].every(d => document.querySelector(`.day-pill[data-day="${d}"]`).classList.contains('active')) ? 'Weekdays' :
     activeDays.join(', ') || 'No days';
 
   const what = isBlackout ? 'block everything except allowed sites' :
@@ -256,7 +294,7 @@ function updateSummary() {
 
 async function saveCurrentSchedule() {
   const name = document.getElementById('sched-name').value.trim() || 'Untitled schedule';
-  const days = [...document.querySelectorAll('.day-chip.active')].map(c => Number(c.dataset.day));
+  const days = [...document.querySelectorAll('.day-pill.active')].map(c => Number(c.dataset.day));
   const startTime = document.getElementById('sched-start').value || '09:00';
   const endTime = document.getElementById('sched-end').value || '17:00';
   const blackout = document.getElementById('sched-blackout').checked;
@@ -294,8 +332,8 @@ async function saveCurrentSchedule() {
   renderSchedules();
 }
 
-// Day chip toggles
-document.querySelectorAll('.day-chip').forEach(chip => {
+// Day pill toggles (modal)
+document.querySelectorAll('.day-pill').forEach(chip => {
   chip.addEventListener('click', () => {
     chip.classList.toggle('active');
     updateSummary();
@@ -312,19 +350,19 @@ document.querySelectorAll('input[name="sched-action"]').forEach(r => {
 
 // Quick day selectors
 document.getElementById('days-weekdays').addEventListener('click', () => {
-  document.querySelectorAll('.day-chip').forEach(c => {
+  document.querySelectorAll('.day-pill').forEach(c => {
     c.classList.toggle('active', [1,2,3,4,5].includes(Number(c.dataset.day)));
   });
   updateSummary();
 });
 
 document.getElementById('days-everyday').addEventListener('click', () => {
-  document.querySelectorAll('.day-chip').forEach(c => c.classList.add('active'));
+  document.querySelectorAll('.day-pill').forEach(c => c.classList.add('active'));
   updateSummary();
 });
 
 document.getElementById('days-weekends').addEventListener('click', () => {
-  document.querySelectorAll('.day-chip').forEach(c => {
+  document.querySelectorAll('.day-pill').forEach(c => {
     c.classList.toggle('active', [0,6].includes(Number(c.dataset.day)));
   });
   updateSummary();
@@ -372,8 +410,15 @@ document.getElementById('schedule-modal').addEventListener('click', (e) => {
 async function renderAllowlist() {
   const allowlist = await getAllowlist();
   const container = document.getElementById('allowlist-items');
+  const countEl = document.getElementById('allowlist-count');
+
+  // Update count label
+  if (countEl) {
+    countEl.textContent = `/// ${allowlist.length} ALLOWED DOMAIN${allowlist.length !== 1 ? 'S' : ''}`;
+  }
+
   container.innerHTML = allowlist.map((site, i) => `
-    <span class="chip">${esc(site)}<button class="chip-remove" onclick="removeAllowlistItem(${i})">&times;</button></span>
+    <span class="fb-chip">${esc(site)}<button class="chip-remove" onclick="removeAllowlistItem(${i})">&times;</button></span>
   `).join('');
 }
 
@@ -423,18 +468,18 @@ async function renderLists() {
 
   container.innerHTML = lists.map(l => {
     const usedIn = schedules.filter(s => (s.listIds || []).includes(l.id));
-    const usedStr = usedIn.length > 0 ? `Used in ${usedIn.map(s => s.name).join(', ')}` : 'Not used in any schedule';
+    const usedStr = usedIn.length > 0 ? `Used in ${usedIn.map(s => esc(s.name)).join(', ')}` : 'Not used in any schedule';
 
     return `
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">${esc(l.name)}</span>
-          <div class="card-actions">
+      <div class="list-card">
+        <div class="list-card-header">
+          <span class="list-card-title">${esc(l.name)}</span>
+          <div class="list-card-actions">
             <button class="icon-btn" onclick="editList('${l.id}')" title="Edit">${icon('pencil')}</button>
             <button class="icon-btn" onclick="removeList('${l.id}')" title="Delete">${icon('trash')}</button>
           </div>
         </div>
-        <div class="card-subtitle">${l.sites.length} sites · ${usedStr}</div>
+        <div class="list-card-subtitle">${l.sites.length} SITES · ${usedStr.toUpperCase()}</div>
       </div>
     `;
   }).join('');
@@ -472,7 +517,7 @@ function closeListModal() {
 function renderListModalSites() {
   const container = document.getElementById('list-site-chips');
   container.innerHTML = listModalSites.map((site, i) => `
-    <span class="chip">${esc(site)}<button class="chip-remove" onclick="removeListModalSite(${i})">&times;</button></span>
+    <span class="fb-chip">${esc(site)}<button class="chip-remove" onclick="removeListModalSite(${i})">&times;</button></span>
   `).join('');
 }
 
@@ -649,11 +694,11 @@ async function renderSettings() {
     currentSection.style.display = 'block';
     currentDisplay.textContent = settings.passphrase;
     verifySection.style.display = 'block';
-    newLabel.textContent = 'New phrase';
+    newLabel.textContent = 'NEW PHRASE';
   } else {
     currentSection.style.display = 'none';
     verifySection.style.display = 'none';
-    newLabel.textContent = 'Set your phrase';
+    newLabel.textContent = 'SET YOUR PHRASE';
   }
 
   // Friction level

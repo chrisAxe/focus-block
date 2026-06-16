@@ -1,13 +1,87 @@
+// ─── URL Parameters ───
 const params = new URLSearchParams(window.location.search);
 const domain = params.get('domain') || 'this site';
 const scheduleName = params.get('schedule') || 'your schedule';
 
-document.getElementById('domain').textContent = domain;
-document.getElementById('schedule-name').textContent = scheduleName;
-
 let settings = {};
 let pendingAction = null;
+let scheduleInfo = { days: [], startTime: '', endTime: '' };
 
+// ─── Inject Icons ───
+function injectIcon(elementId, iconName, size) {
+  const el = document.getElementById(elementId);
+  if (el) el.innerHTML = icon(iconName, size);
+}
+
+function setupIcons() {
+  injectIcon('icon-shield', 'shield-check', 24);
+  injectIcon('icon-shield-2', 'shield-check', 24);
+  injectIcon('icon-lock', 'lock', 14);
+  injectIcon('icon-arrow-left', 'arrow-left', 16);
+  injectIcon('icon-arrow-left-2', 'arrow-left', 16);
+  injectIcon('icon-arrow-left-cd', 'arrow-left', 16);
+  injectIcon('icon-arrow-right', 'arrow-right', 16);
+  injectIcon('icon-clock', 'clock', 14);
+  injectIcon('icon-clock-cd', 'clock', 24);
+}
+
+// ─── Populate Static Content ───
+function populateContent() {
+  document.getElementById('domain-name').textContent = domain;
+  document.getElementById('schedule-name-main').textContent = scheduleName;
+  document.getElementById('schedule-label').textContent = scheduleName;
+}
+
+// ─── Load Schedule Info (days + times) ───
+async function loadScheduleInfo() {
+  try {
+    const data = await getData();
+    const schedule = (data.schedules || []).find(s => s.name === scheduleName);
+    if (schedule) {
+      scheduleInfo = { days: schedule.days || [], startTime: schedule.startTime || '', endTime: schedule.endTime || '' };
+    }
+  } catch { /* ignore */ }
+  updateScheduleDaysDisplay();
+}
+
+function formatDaysLabel(days) {
+  const names = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  if (!days || days.length === 0 || days.length === 7) return 'EVERY DAY';
+  // Check for Mon-Fri
+  const sorted = [...days].sort();
+  if (sorted.length === 5 && sorted.join(',') === '1,2,3,4,5') return 'MON-FRI';
+  // Check for Sat-Sun
+  if (sorted.length === 2 && sorted.join(',') === '0,6') return 'SAT-SUN';
+  return sorted.map(d => names[d]).join(', ');
+}
+
+function formatTimeLabel(time) {
+  if (!time) return '';
+  const [h, m] = time.split(':').map(Number);
+  const suffix = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 || 12;
+  return m === 0 ? `${h12}${suffix}` : `${h12}:${String(m).padStart(2, '0')}${suffix}`;
+}
+
+function updateScheduleDaysDisplay() {
+  const el = document.getElementById('schedule-days');
+  const parts = [];
+  if (scheduleInfo.days !== undefined) parts.push(formatDaysLabel(scheduleInfo.days));
+  if (scheduleInfo.startTime && scheduleInfo.endTime) {
+    parts.push(`${formatTimeLabel(scheduleInfo.startTime)}-${formatTimeLabel(scheduleInfo.endTime)}`);
+  }
+  el.textContent = parts.join(' · ');
+}
+
+// ─── State Management ───
+function showState(stateId) {
+  document.querySelectorAll('.bl-state').forEach(el => {
+    el.style.display = 'none';
+  });
+  document.getElementById(stateId).style.display = 'block';
+}
+
+// ─── Schedule Active Check (local, no messaging) ───
 function isScheduleActiveLocal(schedule) {
   if (!schedule.enabled) return false;
   const now = new Date();
@@ -29,6 +103,7 @@ function domainMatchesLocal(urlHostname, blockedDomain) {
   return host.endsWith('.' + d);
 }
 
+// ─── Find End Time ───
 async function findEndTime() {
   const result = await chrome.storage.local.get('focusBlock');
   const data = result.focusBlock;
@@ -61,19 +136,14 @@ async function findEndTime() {
   return null;
 }
 
-function formatCountdown(ms) {
-  if (ms <= 0) return 'any moment now';
+// ─── Countdown Formatting ───
+function formatCountdownHMS(ms) {
+  if (ms <= 0) return '00:00:00';
   const totalSeconds = Math.floor(ms / 1000);
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
-  if (hours > 0) return `${hours}h ${minutes}m`;
-  if (minutes > 0) return `${minutes}m ${seconds}s`;
-  return `${seconds}s`;
-}
-
-function formatTime(date) {
-  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return [hours, minutes, seconds].map(n => String(n).padStart(2, '0')).join(':');
 }
 
 let endTime = null;
@@ -86,21 +156,27 @@ async function initCountdown() {
 function updateCountdown() {
   const el = document.getElementById('countdown');
   if (!endTime) {
-    el.textContent = 'while the schedule is active';
+    el.textContent = '--:--:--';
     return;
   }
   const remaining = endTime.getTime() - Date.now();
   if (remaining <= 0) {
-    el.textContent = 'now — redirecting…';
+    el.textContent = '00:00:00';
     setTimeout(() => { window.location.href = 'https://' + domain; }, 1500);
     return;
   }
-  el.textContent = `${formatCountdown(remaining)} · at ${formatTime(endTime)}`;
+  el.textContent = formatCountdownHMS(remaining);
   setTimeout(updateCountdown, 1000);
 }
 
-// ─── Escape Actions ───
+// ─── Format Cooldown MM:SS ───
+function formatCooldownMMSS(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
 
+// ─── Settings ───
 async function loadSettings() {
   return new Promise(resolve => {
     chrome.runtime.sendMessage({ type: 'getSettings' }, (resp) => {
@@ -110,15 +186,48 @@ async function loadSettings() {
   });
 }
 
-function showEscapeActions() {
-  document.getElementById('escape-actions').style.display = 'flex';
+// ─── Override Count ───
+async function loadOverrideCount() {
+  try {
+    const data = await getData();
+    const usage = data.usage || { escapeCounts: {}, snoozeCounts: {} };
+    const now = new Date();
+    // Count overrides in the current week (Mon-Sun)
+    const dayOfWeek = now.getDay(); // 0=Sun
+    const mondayOffset = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+    const monday = new Date(now);
+    monday.setDate(now.getDate() - mondayOffset);
+    monday.setHours(0, 0, 0, 0);
+
+    let count = 0;
+    const allEscapes = { ...usage.escapeCounts, ...usage.snoozeCounts };
+    for (const key of Object.keys(allEscapes)) {
+      const dateStr = key.split('|')[1];
+      if (!dateStr) continue;
+      const d = new Date(dateStr + 'T00:00:00');
+      if (d >= monday && d <= now) {
+        count += allEscapes[key];
+      }
+    }
+    return count;
+  } catch {
+    return 0;
+  }
 }
 
-function hideAll() {
-  document.getElementById('escape-actions').style.display = 'none';
-  document.getElementById('passphrase-challenge').style.display = 'none';
-  document.getElementById('cooldown-section').style.display = 'none';
+async function showOverrideCallout() {
+  const count = await loadOverrideCount();
+  const callout = document.getElementById('override-callout');
+  const text = document.getElementById('override-callout-text');
+  if (count > 0) {
+    text.innerHTML = `You've overridden <strong>${count} time${count !== 1 ? 's' : ''}</strong> this week. Each override makes the next one easier to justify.`;
+    callout.style.display = 'block';
+  } else {
+    callout.style.display = 'none';
+  }
 }
+
+// ─── Friction / Passphrase / Cooldown Logic ───
 
 function requirePassphrase(action) {
   if (settings.frictionLevel === 'none' || (!settings.passphrase && settings.frictionLevel !== 'wait')) {
@@ -126,42 +235,59 @@ function requirePassphrase(action) {
     return;
   }
   if (settings.frictionLevel === 'wait') {
-    hideAll();
-    const section = document.getElementById('cooldown-section');
-    const warning = document.getElementById('cooldown-warning');
-    const timer = document.getElementById('cooldown-timer');
-    const confirmBtn = document.getElementById('btn-confirm-end');
-    warning.textContent = 'Take a moment to reconsider...';
-    confirmBtn.disabled = true;
-    confirmBtn.style.opacity = '0.4';
-    confirmBtn.textContent = 'Continue';
-    section.style.display = 'block';
-    let remaining = 5;
-    timer.textContent = remaining;
-    const interval = setInterval(() => {
-      remaining--;
-      timer.textContent = remaining > 0 ? remaining : 'Ready';
-      if (remaining <= 0) {
-        clearInterval(interval);
-        confirmBtn.disabled = false;
-        confirmBtn.style.opacity = '1';
-        confirmBtn.onclick = () => { executeAction(action); };
-      }
-    }, 1000);
-    document.getElementById('btn-cancel-cooldown').onclick = () => {
-      clearInterval(interval);
-      hideAll();
-      showEscapeActions();
-    };
+    startWaitCooldown(action);
     return;
   }
+  // passphrase mode
   pendingAction = action;
-  hideAll();
+  showState('state-passphrase');
   document.getElementById('passphrase-reference').textContent = `"${settings.passphrase}"`;
   document.getElementById('passphrase-input').value = '';
   document.getElementById('passphrase-bar').style.width = '0%';
-  document.getElementById('passphrase-challenge').style.display = 'block';
+  document.getElementById('passphrase-pct').textContent = '0% MATCHED';
+  document.getElementById('passphrase-hint').textContent = 'KEEP TYPING...';
+  document.getElementById('btn-continue-passphrase').disabled = true;
   document.getElementById('passphrase-input').focus();
+}
+
+function startWaitCooldown(action) {
+  showState('state-cooldown');
+  const cooldownSec = 5;
+  let remaining = cooldownSec;
+  const timerEl = document.getElementById('cooldown-timer');
+  const barEl = document.getElementById('cooldown-bar');
+  const confirmBtn = document.getElementById('btn-confirm-end');
+  const btnSecondsEl = document.getElementById('cooldown-btn-seconds');
+  const descEl = document.getElementById('cooldown-description');
+
+  descEl.textContent = 'Take a moment to reconsider before continuing.';
+  timerEl.textContent = formatCooldownMMSS(remaining);
+  barEl.style.width = '0%';
+  confirmBtn.disabled = true;
+  btnSecondsEl.textContent = remaining;
+
+  const interval = setInterval(() => {
+    remaining--;
+    if (remaining <= 0) {
+      clearInterval(interval);
+      timerEl.textContent = '00:00';
+      barEl.style.width = '100%';
+      confirmBtn.disabled = false;
+      confirmBtn.innerHTML = 'CONFIRM';
+      confirmBtn.onclick = () => { executeAction(action); };
+    } else {
+      timerEl.textContent = formatCooldownMMSS(remaining);
+      barEl.style.width = `${((cooldownSec - remaining) / cooldownSec) * 100}%`;
+      btnSecondsEl.textContent = remaining;
+    }
+  }, 1000);
+
+  document.getElementById('btn-cancel-cooldown').onclick = () => {
+    clearInterval(interval);
+    showState('state-escape');
+    // Reset confirm button for next use
+    confirmBtn.innerHTML = 'CONFIRM IN <span id="cooldown-btn-seconds">30</span>S';
+  };
 }
 
 function executeAction(action) {
@@ -178,11 +304,58 @@ function executeAction(action) {
       }
     });
   } else if (action === 'endEarly') {
-    startCooldown();
+    startEndEarlyCooldown();
   }
 }
 
-// Passphrase input — typing test with progress bar, paste disabled
+// ─── End Early Cooldown ───
+function startEndEarlyCooldown() {
+  showState('state-cooldown');
+  const cooldownSec = settings.cooldownSeconds || 30;
+  let remaining = cooldownSec;
+  const timerEl = document.getElementById('cooldown-timer');
+  const barEl = document.getElementById('cooldown-bar');
+  const confirmBtn = document.getElementById('btn-confirm-end');
+  const btnSecondsEl = document.getElementById('cooldown-btn-seconds');
+  const descEl = document.getElementById('cooldown-description');
+
+  descEl.textContent = `This will end the "${scheduleName}" block until its next scheduled window. You'll have unrestricted access to ${domain}.`;
+  timerEl.textContent = formatCooldownMMSS(remaining);
+  barEl.style.width = '0%';
+  confirmBtn.disabled = true;
+  confirmBtn.innerHTML = `CONFIRM IN <span id="cooldown-btn-seconds">${remaining}</span>S`;
+
+  const interval = setInterval(() => {
+    remaining--;
+    if (remaining <= 0) {
+      clearInterval(interval);
+      timerEl.textContent = '00:00';
+      barEl.style.width = '100%';
+      confirmBtn.disabled = false;
+      confirmBtn.innerHTML = 'CONFIRM';
+      confirmBtn.onclick = () => {
+        chrome.runtime.sendMessage({ type: 'endBlockEarly', domain }, (resp) => {
+          if (resp && resp.success) {
+            window.location.href = 'https://' + domain;
+          }
+        });
+      };
+    } else {
+      timerEl.textContent = formatCooldownMMSS(remaining);
+      barEl.style.width = `${((cooldownSec - remaining) / cooldownSec) * 100}%`;
+      const secSpan = confirmBtn.querySelector('#cooldown-btn-seconds') || confirmBtn.querySelector('span');
+      if (secSpan) secSpan.textContent = remaining;
+    }
+  }, 1000);
+
+  document.getElementById('btn-cancel-cooldown').onclick = () => {
+    clearInterval(interval);
+    showState('state-escape');
+    confirmBtn.innerHTML = 'CONFIRM IN <span id="cooldown-btn-seconds">30</span>S';
+  };
+}
+
+// ─── Passphrase Input ───
 const passphraseInput = document.getElementById('passphrase-input');
 
 passphraseInput.addEventListener('paste', (e) => e.preventDefault());
@@ -192,68 +365,53 @@ passphraseInput.addEventListener('input', () => {
   const typed = passphraseInput.value;
   const target = settings.passphrase;
   const progress = Math.min(typed.length / target.length, 1);
-  document.getElementById('passphrase-bar').style.width = `${progress * 100}%`;
+  const pct = Math.round(progress * 100);
 
+  document.getElementById('passphrase-bar').style.width = `${pct}%`;
+  document.getElementById('passphrase-pct').textContent = `${pct}% MATCHED`;
+
+  if (pct >= 100) {
+    document.getElementById('passphrase-hint').textContent = typed === target ? 'MATCH!' : 'NOT QUITE...';
+  } else {
+    document.getElementById('passphrase-hint').textContent = 'KEEP TYPING...';
+  }
+
+  const continueBtn = document.getElementById('btn-continue-passphrase');
   if (typed === target) {
+    continueBtn.disabled = false;
+  } else {
+    continueBtn.disabled = true;
+  }
+});
+
+document.getElementById('btn-continue-passphrase').addEventListener('click', () => {
+  if (pendingAction) {
     executeAction(pendingAction);
     pendingAction = null;
   }
 });
 
 document.getElementById('btn-cancel-challenge').addEventListener('click', () => {
-  hideAll();
-  showEscapeActions();
+  showState('state-escape');
   pendingAction = null;
 });
 
-// Cooldown for "end block early"
-function startCooldown() {
-  hideAll();
-  const cooldownSec = settings.cooldownSeconds || 30;
-  const section = document.getElementById('cooldown-section');
-  const warning = document.getElementById('cooldown-warning');
-  const timer = document.getElementById('cooldown-timer');
-  const confirmBtn = document.getElementById('btn-confirm-end');
+// ─── Event Listeners ───
 
-  warning.textContent = `This will end the "${scheduleName}" block until its next scheduled window. You'll have unrestricted access to ${domain}.`;
-  confirmBtn.disabled = true;
-  confirmBtn.style.opacity = '0.4';
-  section.style.display = 'block';
-
-  let remaining = cooldownSec;
-  timer.textContent = remaining;
-
-  const interval = setInterval(() => {
-    remaining--;
-    if (remaining <= 0) {
-      clearInterval(interval);
-      confirmBtn.disabled = false;
-      confirmBtn.style.opacity = '1';
-      timer.textContent = 'Ready';
-    } else {
-      timer.textContent = remaining;
-    }
-  }, 1000);
-}
-
-document.getElementById('btn-confirm-end').addEventListener('click', () => {
-  chrome.runtime.sendMessage({ type: 'endBlockEarly', domain }, (resp) => {
-    if (resp && resp.success) {
-      window.location.href = 'https://' + domain;
-    }
-  });
+// "Need to get in?" link
+document.getElementById('btn-show-escape').addEventListener('click', () => {
+  showState('state-escape');
+  showOverrideCallout();
 });
 
-document.getElementById('btn-cancel-cooldown').addEventListener('click', () => {
-  hideAll();
-  showEscapeActions();
+// "Keep me blocked" button
+document.getElementById('btn-keep-blocked').addEventListener('click', () => {
+  showState('state-blocked');
 });
 
-// Snooze
+// Escape action rows
 document.getElementById('btn-snooze').addEventListener('click', () => requirePassphrase('snooze'));
-// Allow permanently
 document.getElementById('btn-allow').addEventListener('click', () => requirePassphrase('allow'));
-// End early
 document.getElementById('btn-end-early').addEventListener('click', () => requirePassphrase('endEarly'));
 
 // Go back
@@ -267,10 +425,13 @@ document.getElementById('go-back').addEventListener('click', () => {
   }
 });
 
-// Init
+// ─── Init ───
 async function init() {
+  setupIcons();
+  populateContent();
   await loadSettings();
-  showEscapeActions();
+  await loadScheduleInfo();
+  showState('state-blocked');
   initCountdown();
 }
 

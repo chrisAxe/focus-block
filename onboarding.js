@@ -1,3 +1,5 @@
+/* ── Presets ── */
+
 const PRESETS = {
   social: null,
   news: null,
@@ -14,6 +16,8 @@ async function loadPresets() {
   }
 }
 
+/* ── Templates ── */
+
 const TEMPLATES = {
   work: {
     schedule: {
@@ -27,7 +31,7 @@ const TEMPLATES = {
       enabled: true
     },
     presetKeys: ['social'],
-    confirmText: 'Social media is now blocked on weekdays, 9am–5pm.'
+    label: 'Work Focus'
   },
   bedtime: {
     schedule: {
@@ -41,7 +45,7 @@ const TEMPLATES = {
       enabled: true
     },
     presetKeys: ['social', 'streaming'],
-    confirmText: 'Social media and streaming are now blocked every night, 10pm–7am.'
+    label: 'Bedtime'
   },
   deepwork: {
     schedule: {
@@ -55,9 +59,57 @@ const TEMPLATES = {
       enabled: false
     },
     presetKeys: [],
-    confirmText: 'Deep work schedule created. Toggle it on when you need total focus — only your allowed sites will be reachable.'
+    label: 'Deep Work'
   }
 };
+
+/* ── State ── */
+
+let currentStep = 1;
+let selectedTemplate = null;
+let createdSiteCount = 0;
+let phraseWasSaved = false;
+
+/* ── Inject icons via icons.js ── */
+
+function injectIcons() {
+  document.getElementById('hero-icon').innerHTML = icon('shield-check', 24);
+  document.getElementById('tpl-icon-work').innerHTML = icon('calendar', 24);
+  document.getElementById('tpl-icon-bedtime').innerHTML = icon('moon', 24);
+  document.getElementById('tpl-icon-deepwork').innerHTML = icon('braces', 24);
+  document.getElementById('tpl-icon-custom').innerHTML = icon('plus', 24);
+  document.getElementById('continue-arrow').innerHTML = icon('arrow-right', 14);
+  document.getElementById('save-arrow').innerHTML = icon('arrow-right', 14);
+  document.getElementById('options-arrow').innerHTML = icon('arrow-right', 14);
+  document.getElementById('confirm-check-icon').innerHTML = icon('check', 24);
+}
+
+/* ── Step navigation ── */
+
+function showStep(step) {
+  currentStep = step;
+  document.getElementById('step-1').style.display = step === 1 ? 'block' : 'none';
+  document.getElementById('step-2').style.display = step === 2 ? 'block' : 'none';
+  document.getElementById('step-3').style.display = step === 3 ? 'block' : 'none';
+}
+
+/* ── Template selection ── */
+
+function selectTemplate(key) {
+  selectedTemplate = key;
+
+  document.querySelectorAll('.ob-template-card').forEach(card => {
+    if (card.dataset.template === key) {
+      card.classList.add('ob-template-card--selected');
+    } else {
+      card.classList.remove('ob-template-card--selected');
+    }
+  });
+
+  document.getElementById('continue-btn').disabled = false;
+}
+
+/* ── Apply template (creates schedule + lists in storage) ── */
 
 async function applyTemplate(templateKey) {
   if (templateKey === 'custom') {
@@ -71,6 +123,7 @@ async function applyTemplate(templateKey) {
 
   // Create preset lists and attach them to the schedule
   const listIds = [];
+  let siteCount = 0;
   for (const presetKey of template.presetKeys) {
     const preset = PRESETS[presetKey];
     if (preset) {
@@ -80,58 +133,89 @@ async function applyTemplate(templateKey) {
         origin: 'frozen'
       });
       listIds.push(list.id);
+      siteCount += preset.sites.length;
     }
   }
+
+  createdSiteCount = siteCount;
 
   const schedule = { ...template.schedule, listIds };
   await saveSchedule(schedule);
   chrome.runtime.sendMessage({ type: 'refreshRules' });
   await markOnboardingComplete();
 
-  // Show confirmation, then passphrase nudge
-  document.querySelector('.templates').style.display = 'none';
-  document.querySelector('.alt-actions').style.display = 'none';
-  document.getElementById('passphrase-nudge').style.display = 'block';
-  document.getElementById('confirm-text').textContent = template.confirmText;
+  // Move to step 2 (commitment phrase)
+  showStep(2);
 }
 
 async function markOnboardingComplete() {
   await saveSettings({ onboardingComplete: true });
 }
 
-// Passphrase nudge
-document.getElementById('save-passphrase').addEventListener('click', async () => {
-  const phrase = document.getElementById('passphrase-input').value.trim();
-  if (phrase) {
-    await saveSettings({ passphrase: phrase, frictionLevel: 'passphrase' });
-  }
-  showConfirmation();
-});
+/* ── Update confirmation content ── */
 
-document.getElementById('skip-passphrase').addEventListener('click', () => {
-  showConfirmation();
-});
+function updateConfirmation() {
+  const template = TEMPLATES[selectedTemplate];
+  const label = template ? template.label : 'Custom';
+  const hasPhrase = phraseWasSaved;
 
-function showConfirmation() {
-  document.getElementById('passphrase-nudge').style.display = 'none';
-  document.getElementById('confirmation').style.display = 'block';
+  const confirmText = document.getElementById('confirm-text');
+  const phraseClause = hasPhrase
+    ? ' and a commitment phrase is in place'
+    : '';
+  confirmText.innerHTML = `Your <strong>${label}</strong> schedule is armed${phraseClause}. Focus Block runs quietly in your toolbar.`;
+
+  // Update stats
+  document.getElementById('stat-schedules').textContent = '1';
+  document.getElementById('stat-sites').textContent = String(createdSiteCount);
+  document.getElementById('stat-phrase').textContent = hasPhrase ? 'On' : 'Off';
 }
 
-document.getElementById('open-options').addEventListener('click', () => {
-  chrome.runtime.openOptionsPage();
+/* ── Event listeners ── */
+
+// Template card selection
+document.querySelectorAll('.ob-template-card').forEach(card => {
+  card.addEventListener('click', () => {
+    selectTemplate(card.dataset.template);
+  });
 });
 
-// Skip
-document.getElementById('skip-btn').addEventListener('click', async () => {
+// Continue button (step 1 -> apply template)
+document.getElementById('continue-btn').addEventListener('click', () => {
+  if (!selectedTemplate) return;
+  applyTemplate(selectedTemplate);
+});
+
+// Start from scratch (step 1 -> options page)
+document.getElementById('start-scratch-btn').addEventListener('click', async () => {
   await markOnboardingComplete();
   chrome.runtime.openOptionsPage();
 });
 
-// Template cards
-document.querySelectorAll('.template-card').forEach(card => {
-  card.addEventListener('click', () => {
-    applyTemplate(card.dataset.template);
-  });
+// Save phrase (step 2 -> step 3)
+document.getElementById('save-phrase-btn').addEventListener('click', async () => {
+  const phrase = document.getElementById('passphrase-input').value.trim();
+  if (phrase) {
+    await saveSettings({ passphrase: phrase, frictionLevel: 'passphrase' });
+    phraseWasSaved = true;
+  }
+  updateConfirmation();
+  showStep(3);
 });
 
+// Skip phrase (step 2 -> step 3)
+document.getElementById('skip-phrase-btn').addEventListener('click', () => {
+  phraseWasSaved = false;
+  updateConfirmation();
+  showStep(3);
+});
+
+// Open options (step 3 -> options page)
+document.getElementById('open-options-btn').addEventListener('click', () => {
+  chrome.runtime.openOptionsPage();
+});
+
+/* ── Init ── */
+
+injectIcons();
 loadPresets();

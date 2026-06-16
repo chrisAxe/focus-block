@@ -4,55 +4,164 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Site Blocked — Focus Block</title>
+  <link rel="stylesheet" href="focus-block-tokens.css">
   <link rel="stylesheet" href="blocked.css">
 </head>
-<body>
-  <div class="container">
-    <div class="icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg></div>
-    <h1>You've got this</h1>
-    <p class="subtitle">
-      <strong id="domain"></strong> is blocked by
-      <span id="schedule-name">your schedule</span>
-    </p>
-    <div class="countdown-section">
-      <p class="countdown-label">Access resumes</p>
-      <p class="countdown" id="countdown"></p>
-    </div>
-    <p class="reminder">
-      You set this block to help you focus.<br>
-      It's working.
-    </p>
+<body class="fb-dotfield">
 
-    <!-- Escape actions -->
-    <div id="escape-actions" class="escape-actions" style="display:none">
-      <button class="escape-btn" id="btn-snooze"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg> Snooze 5 min</button>
-      <button class="escape-btn escape-secondary" id="btn-allow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Allow this site permanently</button>
-      <button class="escape-btn escape-danger" id="btn-end-early"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg> End the block early</button>
-    </div>
+  <div class="bl-card" id="card">
 
-    <!-- Passphrase challenge -->
-    <div id="passphrase-challenge" class="passphrase-section" style="display:none">
-      <p class="passphrase-label">Type your commitment phrase to continue:</p>
-      <p class="passphrase-reference" id="passphrase-reference"></p>
-      <input type="text" id="passphrase-input" class="passphrase-input" autocomplete="off" spellcheck="false">
-      <div class="passphrase-progress">
-        <div class="passphrase-bar" id="passphrase-bar"></div>
+    <!-- ═══ State: Default Blocked ═══ -->
+    <div id="state-blocked" class="bl-state">
+      <div class="bl-top">
+        <div class="fb-cframe bl-icon-box bl-icon-box--accent">
+          <i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i>
+          <span id="icon-shield"></span>
+        </div>
+        <span class="fb-mono-cap fb-mono-cap--blue bl-label">/// SITE BLOCKED</span>
+        <h1 class="bl-h1">You've got this.</h1>
+        <div class="bl-domain-chip" id="domain-chip">
+          <span id="icon-lock"></span>
+          <span id="domain-name"></span>
+        </div>
+        <p class="bl-body" id="blocked-description">
+          This site is blocked by your <strong id="schedule-name-main">schedule</strong> schedule. Get back to what matters.
+        </p>
       </div>
-      <button class="btn-cancel" id="btn-cancel-challenge">Never mind, keep me focused</button>
+
+      <hr class="bl-rule">
+
+      <div class="bl-info-footer">
+        <div class="bl-info-col bl-info-col--left">
+          <span class="fb-mono-cap">UNLOCKS IN</span>
+          <span class="bl-countdown" id="countdown">--:--:--</span>
+        </div>
+        <div class="bl-info-divider"></div>
+        <div class="bl-info-col bl-info-col--right">
+          <span class="fb-mono-cap">SCHEDULE</span>
+          <span class="bl-schedule-name" id="schedule-label"></span>
+          <span class="fb-mono-cap bl-schedule-days" id="schedule-days"></span>
+        </div>
+      </div>
+
+      <button class="fb-btn fb-btn--ink bl-btn-full" id="go-back">
+        <span id="icon-arrow-left"></span> GO BACK
+      </button>
+
+      <button class="bl-link-escape" id="btn-show-escape">
+        NEED TO GET IN? ›
+      </button>
     </div>
 
-    <!-- Cooldown -->
-    <div id="cooldown-section" class="cooldown-section" style="display:none">
-      <p class="cooldown-warning" id="cooldown-warning"></p>
-      <div class="cooldown-timer" id="cooldown-timer"></div>
-      <div class="cooldown-actions">
-        <button class="escape-btn escape-danger" id="btn-confirm-end">End the block</button>
-        <button class="btn-cancel" id="btn-cancel-cooldown">Keep me focused</button>
+    <!-- ═══ State: Escape Actions ═══ -->
+    <div id="state-escape" class="bl-state" style="display:none">
+      <div class="bl-top">
+        <div class="fb-cframe bl-icon-box bl-icon-box--accent">
+          <i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i>
+          <span id="icon-shield-2"></span>
+        </div>
+        <h1 class="bl-h1">Are you sure?</h1>
+        <p class="bl-body">Overriding a block adds friction on purpose. Pick how you'd like to proceed.</p>
+      </div>
+
+      <hr class="bl-rule">
+
+      <div class="bl-action-row" id="btn-snooze">
+        <div class="bl-action-text">
+          <span class="bl-action-title">Snooze 5 minutes</span>
+          <span class="fb-mono-cap">QUICK BREAK · COUNTS TOWARD USAGE</span>
+        </div>
+        <button class="fb-btn fb-btn--outline">
+          <span id="icon-clock"></span> SNOOZE
+        </button>
+      </div>
+
+      <hr class="bl-rule">
+
+      <div class="bl-action-row" id="btn-allow">
+        <div class="bl-action-text">
+          <span class="bl-action-title">Allow this site</span>
+          <span class="fb-mono-cap">REMOVES IT FROM THE BLOCK LIST</span>
+        </div>
+        <button class="fb-btn fb-btn--outline">ALLOW</button>
+      </div>
+
+      <hr class="bl-rule">
+
+      <div class="bl-action-row" id="btn-end-early">
+        <div class="bl-action-text">
+          <span class="bl-action-title">End block early</span>
+          <span class="fb-mono-cap">REQUIRES PASSPHRASE + COOLDOWN</span>
+        </div>
+        <button class="fb-btn fb-btn--warn">END BLOCK</button>
+      </div>
+
+      <div class="bl-callout-wrap" id="override-callout" style="display:none">
+        <div class="fb-callout" id="override-callout-text"></div>
+      </div>
+
+      <button class="fb-btn fb-btn--ghost bl-btn-full" id="btn-keep-blocked">
+        <span id="icon-arrow-left-2"></span> KEEP ME BLOCKED
+      </button>
+    </div>
+
+    <!-- ═══ State: Passphrase Challenge ═══ -->
+    <div id="state-passphrase" class="bl-state" style="display:none">
+      <div class="bl-top">
+        <span class="fb-mono-cap fb-mono-cap--blue bl-label">/// COMMITMENT CHALLENGE</span>
+        <h1 class="bl-h1">Type your commitment to continue.</h1>
+        <p class="bl-body">Re-type the phrase you set during setup. This is the friction you asked for — a moment to reconsider.</p>
+      </div>
+
+      <div class="fb-callout bl-passphrase-display" id="passphrase-reference"></div>
+
+      <div class="bl-field-group">
+        <span class="fb-mono-cap">YOUR PHRASE</span>
+        <input type="text" class="fb-field" id="passphrase-input" autocomplete="off" spellcheck="false" placeholder="Type your phrase here...">
+      </div>
+
+      <div class="bl-progress-track">
+        <div class="bl-progress-bar" id="passphrase-bar"></div>
+      </div>
+      <div class="bl-progress-labels">
+        <span class="fb-mono-cap" id="passphrase-pct">0% MATCHED</span>
+        <span class="fb-mono-cap" id="passphrase-hint">KEEP TYPING...</span>
+      </div>
+
+      <div class="bl-btn-pair">
+        <button class="fb-btn fb-btn--ghost bl-btn-flex" id="btn-cancel-challenge">CANCEL</button>
+        <button class="fb-btn fb-btn--ink bl-btn-flex" id="btn-continue-passphrase" disabled>CONTINUE <span id="icon-arrow-right"></span></button>
       </div>
     </div>
 
-    <button class="back-btn" id="go-back">Go back to what matters</button>
+    <!-- ═══ State: Cooldown ═══ -->
+    <div id="state-cooldown" class="bl-state" style="display:none">
+      <div class="bl-top">
+        <div class="fb-cframe bl-icon-box bl-icon-box--warn">
+          <i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i>
+          <span id="icon-clock-cd"></span>
+        </div>
+        <span class="fb-mono-cap bl-label" style="color: var(--fb-warn)">/// COOLDOWN ACTIVE</span>
+        <h1 class="bl-h1">Take a breath first.</h1>
+        <p class="bl-body" id="cooldown-description"></p>
+      </div>
+
+      <div class="bl-cooldown-timer" id="cooldown-timer">00:30</div>
+
+      <div class="bl-progress-track">
+        <div class="bl-progress-bar bl-progress-bar--warn" id="cooldown-bar"></div>
+      </div>
+
+      <div class="bl-btn-pair">
+        <button class="fb-btn fb-btn--ghost bl-btn-flex" id="btn-cancel-cooldown"><span id="icon-arrow-left-cd"></span> CANCEL</button>
+        <button class="fb-btn fb-btn--warn bl-btn-flex" id="btn-confirm-end" disabled>CONFIRM IN <span id="cooldown-btn-seconds">30</span>S</button>
+      </div>
+    </div>
+
   </div>
+
+  <script src="icons.js"></script>
+  <script src="storage.js"></script>
   <script src="blocked.js"></script>
 </body>
 </html>

@@ -1,133 +1,280 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+/* ── Onboarding Layout ── */
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  background: #f8f7f4;
-  color: #2c2c2c;
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 24px;
 }
 
-.container {
+.ob-card {
   max-width: 560px;
-  padding: 48px 32px;
+  width: 100%;
+  background: var(--fb-card);
+  border: 1px solid var(--fb-ink);
+  border-radius: var(--fb-radius);
+  padding: 40px;
+}
+
+/* ── Header ── */
+
+.ob-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.ob-header--center {
+  justify-content: flex-end;
+}
+
+.ob-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ob-header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ── Hero icon in corner-tick frame ── */
+
+.ob-hero-icon {
+  width: 48px;
+  height: 48px;
+  background: var(--fb-accent-faint);
+  flex-shrink: 0;
+}
+
+.ob-hero-icon svg {
+  color: var(--fb-accent);
+}
+
+/* ── Step indicator dashes ── */
+
+.ob-steps-indicator {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+  padding-top: 6px;
+}
+
+.ob-step-dash {
+  width: 20px;
+  height: 3px;
+  background: var(--fb-rule);
+  display: block;
+}
+
+.ob-step-dash--active {
+  background: var(--fb-accent);
+}
+
+/* ── Title + body text ── */
+
+.ob-title {
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--fb-ink);
+  line-height: 1.3;
+}
+
+.ob-body {
+  font-size: 14.5px;
+  color: var(--fb-ink-2);
+  line-height: 1.55;
+  margin-top: 10px;
+}
+
+.ob-body--centered {
+  text-align: center;
+  max-width: 380px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ── Sections ── */
+
+.ob-section {
+  margin-bottom: 28px;
+}
+
+.ob-section--phrase {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ob-section--phrase .ob-title {
+  margin-top: 0;
+}
+
+.ob-section--phrase .ob-body {
+  margin-top: 0;
+}
+
+.ob-section--confirm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
 }
 
-.hero { margin-bottom: 40px; }
-.hero-icon { margin-bottom: 16px; color: #2c2c2c; }
-.hero h1 { font-size: 32px; font-weight: 700; margin-bottom: 8px; }
-.tagline { font-size: 16px; color: #666; line-height: 1.5; }
+/* ── Template grid ── */
 
-.templates { margin-bottom: 32px; }
-.templates h2 { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
-.templates-desc { font-size: 14px; color: #777; margin-bottom: 20px; }
-
-.template-grid {
+.ob-template-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+  margin-top: 16px;
 }
 
-.template-card {
-  background: #fff;
-  border: 2px solid #e5e3de;
-  border-radius: 12px;
-  padding: 20px 16px;
+.ob-template-card {
+  background: var(--fb-card);
+  border: 1px solid var(--fb-rule);
+  border-radius: var(--fb-radius);
+  padding: 20px;
   cursor: pointer;
   text-align: left;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-.template-card:hover {
-  border-color: #2c2c2c;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  transition: border-color 0.15s, background 0.15s;
 }
 
-.template-icon { color: #555; display: flex; }
-.template-name { font-size: 15px; font-weight: 600; }
-.template-desc { font-size: 12px; color: #777; line-height: 1.4; }
+.ob-template-card:hover {
+  border-color: var(--fb-ink-3);
+}
 
-.alt-actions { margin-bottom: 32px; }
+.ob-template-card--selected {
+  border: 2px solid var(--fb-accent);
+  background: var(--fb-accent-faint);
+  padding: 19px; /* compensate for 2px border */
+}
 
-.link-btn {
+.ob-template-icon-frame {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--fb-rule);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ob-template-card--selected .ob-template-icon-frame {
+  border-color: var(--fb-accent-soft);
+}
+
+.ob-template-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--fb-ink);
+  margin-top: 12px;
+}
+
+.ob-template-desc {
+  font-size: 13px;
+  color: var(--fb-ink-3);
+  line-height: 1.4;
+  margin-top: 4px;
+}
+
+/* ── Field group ── */
+
+.ob-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ── Footer ── */
+
+.ob-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+/* ── Link button ── */
+
+.ob-link-btn {
   background: none;
   border: none;
-  color: #777;
-  font-size: 13px;
+  color: var(--fb-ink-3);
   cursor: pointer;
   text-decoration: underline;
-  padding: 4px;
+  padding: 4px 0;
 }
-.link-btn:hover { color: #2c2c2c; }
 
-.btn {
-  border: none;
-  padding: 10px 20px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
+.ob-link-btn:hover {
+  color: var(--fb-ink);
 }
-.btn-primary { background: #2c2c2c; color: #fff; }
-.btn-primary:hover { background: #444; }
 
-.input {
-  border: 1px solid #ddd;
-  padding: 10px 14px;
-  border-radius: 8px;
-  font-size: 14px;
-  background: #fff;
-  color: #2c2c2c;
-  flex: 1;
-}
-.input:focus { outline: none; border-color: #999; }
+/* ── Stats row ── */
 
-.nudge {
-  background: #fff;
-  border: 1px solid #e5e3de;
-  border-radius: 12px;
-  padding: 24px;
+.ob-stats-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  border: 1px solid var(--fb-rule);
+  width: 100%;
+  margin-top: 24px;
   margin-bottom: 24px;
-  text-align: left;
 }
-.nudge-text { font-size: 15px; font-weight: 500; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
-.nudge-text svg { color: #2c8c2c; flex-shrink: 0; }
-.nudge-sub { font-size: 13px; color: #777; margin-bottom: 16px; line-height: 1.5; }
-.nudge-input-row { display: flex; gap: 8px; margin-bottom: 12px; }
 
-.confirmation {
-  padding: 32px;
-  text-align: center;
+.ob-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 12px;
 }
-.confirm-icon { margin-bottom: 12px; color: #2c8c2c; }
-.confirm-text { font-size: 15px; color: #555; margin-bottom: 20px; line-height: 1.5; }
 
-@media (prefers-color-scheme: dark) {
-  body { background: #1a1a1a; color: #e0e0e0; }
-  .tagline { color: #999; }
-  .templates-desc { color: #888; }
-  .hero-icon { color: #e0e0e0; }
-  .template-icon { color: #aaa; }
-  .confirm-icon { color: #4caf50; }
-  .template-card { background: #252525; border-color: #333; }
-  .template-card:hover { border-color: #aaa; }
-  .template-name { color: #f0f0f0; }
-  .template-desc { color: #888; }
-  .link-btn { color: #888; }
-  .link-btn:hover { color: #e0e0e0; }
-  .btn-primary { background: #f0f0f0; color: #1a1a1a; }
-  .btn-primary:hover { background: #ddd; }
-  .input { background: #252525; border-color: #444; color: #e0e0e0; }
-  .nudge { background: #252525; border-color: #333; }
-  .nudge-sub { color: #888; }
-  .confirm-text { color: #999; }
+.ob-stat + .ob-stat {
+  border-left: 1px solid var(--fb-rule);
+}
+
+.ob-stat-value {
+  font-family: var(--fb-font-mono);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--fb-accent);
+}
+
+/* ── Full-width button ── */
+
+.ob-btn--full {
+  width: 100%;
+}
+
+/* ── Confirm icon ── */
+
+.ob-confirm-icon {
+  width: 48px;
+  height: 48px;
+  background: var(--fb-accent-faint);
+  margin-bottom: 20px;
+}
+
+.ob-confirm-icon svg {
+  color: var(--fb-accent);
+}
+
+/* ── Disabled state for continue button ── */
+
+.fb-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── Callout spacing ── */
+
+.ob-section--phrase .fb-callout {
+  margin-top: 0;
 }
