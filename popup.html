@@ -4,43 +4,68 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Focus Block</title>
+  <link rel="stylesheet" href="focus-block-tokens.css">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <div class="popup">
+    <!-- Header -->
     <div class="popup-header">
-      <h1>Focus Block</h1>
-      <button class="settings-btn" id="open-settings" title="Settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <div class="popup-header__left" id="header-left"></div>
+      <button class="popup-header__settings" id="open-settings" title="Settings"></button>
     </div>
 
-    <div id="status-section" class="section">
+    <!-- Status -->
+    <div class="popup-section" id="status-section">
+      <span class="fb-mono-cap">/// STATUS</span>
       <div id="current-status"></div>
     </div>
 
-    <div id="focus-section" class="section">
-      <div id="focus-active" style="display:none">
-        <div class="focus-status">
-          <span class="focus-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> Focus active</span>
-          <span class="focus-timer" id="focus-timer"></span>
+    <!-- Focus session (shown when active) -->
+    <div class="popup-section" id="focus-active-section" style="display:none">
+      <span class="fb-mono-cap fb-mono-cap--blue">/// TIME REMAINING</span>
+      <div class="focus-timer-display">
+        <div class="focus-timer-value" id="focus-timer">00:00</div>
+        <div class="focus-timer-bar">
+          <div class="focus-timer-bar__fill" id="focus-bar-fill"></div>
         </div>
-        <button class="btn btn-small btn-danger" id="end-focus">End focus</button>
-      </div>
-      <div id="focus-start">
-        <p class="section-label">Focus now</p>
-        <div class="focus-options">
-          <button class="btn btn-focus" data-minutes="25">25 min</button>
-          <button class="btn btn-focus" data-minutes="60">1 hour</button>
-          <button class="btn btn-focus" data-minutes="120">2 hours</button>
+        <div class="focus-timer-meta">
+          <span class="fb-mono-cap">00:00</span>
+          <span class="fb-mono-cap" id="focus-blocking-count">BLOCKING 0 SITES</span>
+          <span class="fb-mono-cap" id="focus-total-time">0:00</span>
         </div>
-        <label class="checkbox-small">
-          <input type="checkbox" id="focus-blackout"> Block everything
-        </label>
       </div>
+      <button class="fb-btn fb-btn--ghost popup-btn-full" id="end-focus">END FOCUS EARLY</button>
     </div>
 
-    <div id="quick-block" class="section">
-      <p class="section-label">Quick block</p>
-      <div class="current-site" id="current-site-info"></div>
+    <!-- Focus start (shown when no session) -->
+    <div class="popup-section" id="focus-start-section">
+      <span class="fb-mono-cap">/// START A FOCUS SESSION</span>
+      <div class="focus-durations">
+        <button class="focus-duration-box" data-minutes="25">
+          <span class="focus-duration-box__number">25</span>
+          <span class="focus-duration-box__label">MIN</span>
+        </button>
+        <button class="focus-duration-box" data-minutes="60">
+          <span class="focus-duration-box__number">1</span>
+          <span class="focus-duration-box__label">HOUR</span>
+        </button>
+        <button class="focus-duration-box" data-minutes="120">
+          <span class="focus-duration-box__number">2</span>
+          <span class="focus-duration-box__label">HOURS</span>
+        </button>
+      </div>
+      <label class="popup-checkbox">
+        <input type="checkbox" id="focus-blackout">
+        <span class="popup-checkbox__box" id="focus-blackout-box"></span>
+        <span class="popup-checkbox__text">Block <strong>everything</strong> except allowed sites</span>
+      </label>
+    </div>
+
+    <!-- Quick block -->
+    <div class="popup-section" id="quick-block-section">
+      <span class="fb-mono-cap">/// QUICK BLOCK</span>
+      <div id="current-site-info"></div>
     </div>
   </div>
   <script src="storage.js"></script>

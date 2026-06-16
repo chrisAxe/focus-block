@@ -1,13 +1,9 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+/* ═══ Options page — relies on focus-block-tokens.css loaded first ═══ */
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  background: #f8f7f4;
-  color: #2c2c2c;
+  font-family: var(--fb-font-sans);
+  background: var(--fb-bg);
+  color: var(--fb-ink);
   min-height: 100vh;
 }
 
@@ -17,127 +13,130 @@ body {
   padding: 32px 24px;
 }
 
+/* ─── Header ─── */
+
 .header {
   margin-bottom: 32px;
 }
 
-.header h1 {
-  font-size: 24px;
-  font-weight: 600;
-  margin-bottom: 16px;
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
 }
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-logo {
+  display: inline-flex;
+  align-items: center;
+  color: var(--fb-ink);
+}
+
+.header-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fb-ink);
+}
+
+.header-chip {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 10px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+/* ─── Tabs ─── */
 
 .tabs {
   display: flex;
-  gap: 4px;
-  border-bottom: 1px solid #e5e3de;
+  gap: 0;
+  border-bottom: 1px solid var(--fb-rule);
   padding-bottom: 0;
 }
 
 .tab {
   background: none;
   border: none;
-  padding: 8px 16px;
-  font-size: 14px;
-  font-weight: 500;
-  color: #777;
+  padding: 10px 16px;
+  font-family: var(--fb-font-mono);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fb-ink-3);
   cursor: pointer;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   transition: color 0.15s, border-color 0.15s;
 }
 
-.tab:hover { color: #2c2c2c; }
+.tab:hover { color: var(--fb-ink); }
+
 .tab.active {
-  color: #2c2c2c;
-  border-bottom-color: #2c2c2c;
+  color: var(--fb-ink);
+  border-bottom-color: var(--fb-accent);
+}
+
+.tab-num {
+  opacity: 0.6;
+  margin-right: 4px;
 }
 
 .tab-content { display: none; }
 .tab-content.active { display: block; }
 
+/* ─── Section header ─── */
+
 .section-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
+  align-items: flex-start;
+  margin-bottom: 20px;
 }
 
-.section-header h2 {
-  font-size: 18px;
-  font-weight: 600;
+.section-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.section-header h2,
+.section-header-left h2 {
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--fb-ink);
+}
+
+.section-meta {
+  margin-top: 2px;
 }
 
 .section-desc {
   font-size: 14px;
-  color: #777;
+  color: var(--fb-ink-3);
   margin-bottom: 16px;
   line-height: 1.5;
 }
 
-.btn {
-  border: none;
-  padding: 8px 16px;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-
-.btn-primary {
-  background: #2c2c2c;
-  color: #fff;
-}
-.btn-primary:hover { background: #444; }
-
-.btn-secondary {
-  background: #e5e3de;
-  color: #2c2c2c;
-}
-.btn-secondary:hover { background: #d5d3ce; }
-
-.btn-small {
-  padding: 4px 10px;
-  font-size: 12px;
-  background: #e5e3de;
-  color: #555;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-}
-.btn-small:hover { background: #d5d3ce; }
-
-.btn-danger {
-  background: none;
-  color: #c44;
-  border: 1px solid #c44;
-}
-.btn-danger:hover {
-  background: #c44;
-  color: #fff;
-}
-
-.input {
-  border: 1px solid #ddd;
-  padding: 8px 12px;
-  border-radius: 6px;
-  font-size: 14px;
-  background: #fff;
-  color: #2c2c2c;
-  width: 100%;
-}
-.input:focus {
-  outline: none;
-  border-color: #999;
-}
+/* ─── Input row ─── */
 
 .input-row {
   display: flex;
   gap: 8px;
   margin-bottom: 12px;
 }
-.input-row .input { flex: 1; }
+.input-row .fb-field { flex: 1; }
+
+/* ─── Card list ─── */
 
 .card-list {
   display: flex;
@@ -145,48 +144,134 @@ body {
   gap: 12px;
 }
 
-.card {
-  background: #fff;
-  border: 1px solid #e5e3de;
-  border-radius: 10px;
-  padding: 16px;
-}
+/* ─── Schedule card ─── */
 
-.card-header {
+.sched-card {
+  background: var(--fb-card);
+  border: 1px solid var(--fb-rule);
+  border-radius: var(--fb-radius);
+  padding: 20px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  gap: 16px;
 }
 
-.card-title {
+.sched-card--enabled {
+  border-left: 2px solid var(--fb-accent);
+}
+
+.sched-card--disabled {
+  border-left: 2px solid var(--fb-rule);
+}
+
+.sched-card--disabled .sched-card-name {
+  color: var(--fb-ink-3);
+}
+
+.sched-card--disabled .sched-card-details {
+  color: var(--fb-ink-4);
+}
+
+.sched-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.sched-card-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.sched-card-name {
   font-size: 15px;
   font-weight: 600;
+  color: var(--fb-ink);
 }
 
-.card-subtitle {
-  font-size: 13px;
-  color: #777;
-  line-height: 1.4;
+.sched-card-type {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 10px;
 }
 
-.card-actions {
+.sched-card-details {
+  font-family: var(--fb-font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--fb-ink-3);
+  margin-bottom: 10px;
+}
+
+.sched-card-days {
   display: flex;
-  gap: 8px;
-  align-items: center;
+  gap: 4px;
 }
+
+.day-pill-display {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--fb-font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  font-style: italic;
+  border-radius: var(--fb-radius);
+  border: 1px solid var(--fb-rule);
+  color: var(--fb-ink-3);
+  background: transparent;
+}
+
+.day-pill-display--active {
+  background: var(--fb-accent);
+  border-color: var(--fb-accent);
+  color: #fff;
+}
+
+.sched-card-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding-left: 20px;
+  border-left: 1px solid var(--fb-rule-2);
+}
+
+.sched-card-status {
+  font-family: var(--fb-font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--fb-ink-3);
+}
+
+.sched-card-actions {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin-top: 4px;
+}
+
+/* ─── Toggle switch ─── */
 
 .toggle {
   position: relative;
   width: 40px;
   height: 22px;
   cursor: pointer;
+  flex-shrink: 0;
 }
 .toggle input { display: none; }
 .toggle-slider {
   position: absolute;
   inset: 0;
-  background: #ccc;
+  background: var(--fb-ink-4);
   border-radius: 11px;
   transition: background 0.2s;
 }
@@ -201,8 +286,10 @@ body {
   left: 2px;
   transition: transform 0.2s;
 }
-.toggle input:checked + .toggle-slider { background: #2c2c2c; }
+.toggle input:checked + .toggle-slider { background: var(--fb-accent); }
 .toggle input:checked + .toggle-slider::before { transform: translateX(18px); }
+
+/* ─── Chip list ─── */
 
 .chip-list {
   display: flex;
@@ -211,53 +298,58 @@ body {
   min-height: 32px;
 }
 
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: #eee;
-  border-radius: 16px;
-  padding: 4px 10px;
-  font-size: 13px;
-}
-
 .chip-remove {
   background: none;
   border: none;
   cursor: pointer;
   font-size: 14px;
-  color: #999;
+  color: var(--fb-ink-3);
   padding: 0;
   line-height: 1;
 }
-.chip-remove:hover { color: #c44; }
+.chip-remove:hover { color: var(--fb-warn); }
 
 .chip-list-ref {
-  background: #e8e4ff;
-  color: #5544cc;
+  border-color: var(--fb-accent-soft);
+  background: var(--fb-accent-faint);
+  color: var(--fb-accent);
 }
+
+/* ─── Allowlist ─── */
+
+.allowlist-label {
+  margin-bottom: 10px;
+}
+
+.allowlist-callout {
+  margin-top: 20px;
+}
+
+/* ─── Empty state ─── */
 
 .empty-state {
   text-align: center;
   padding: 48px 24px;
 }
-.empty-icon { margin-bottom: 12px; color: #999; }
+.empty-icon { margin-bottom: 12px; color: var(--fb-ink-4); }
 .empty-title {
   font-size: 16px;
   font-weight: 600;
   margin-bottom: 8px;
+  color: var(--fb-ink);
 }
 .empty-desc {
   font-size: 14px;
-  color: #777;
+  color: var(--fb-ink-3);
   margin-bottom: 20px;
 }
 
-/* Modal */
+/* ─── Modal ─── */
+
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.4);
+  background: rgba(14,14,16,0.4);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -265,13 +357,14 @@ body {
 }
 
 .modal {
-  background: #fff;
-  border-radius: 12px;
+  background: var(--fb-card);
+  border: 1px solid var(--fb-ink);
+  border-radius: var(--fb-radius);
   width: 90%;
   max-width: 520px;
   max-height: 85vh;
   overflow-y: auto;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+  box-shadow: var(--fb-shadow-pop);
 }
 
 .modal-header {
@@ -281,16 +374,21 @@ body {
   padding: 20px 24px 12px;
 }
 
-.modal-header h2 { font-size: 18px; }
+.modal-header h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--fb-ink);
+}
 
 .modal-close {
   background: none;
   border: none;
   font-size: 24px;
   cursor: pointer;
-  color: #999;
+  color: var(--fb-ink-3);
   padding: 0 4px;
 }
+.modal-close:hover { color: var(--fb-ink); }
 
 .modal-body {
   padding: 0 24px 20px;
@@ -301,36 +399,49 @@ body {
   justify-content: flex-end;
   gap: 8px;
   padding: 12px 24px 20px;
+  border-top: 1px solid var(--fb-rule);
 }
 
 .field-label {
   display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: #555;
+  font-family: var(--fb-font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--fb-ink-3);
   margin-bottom: 6px;
   margin-top: 16px;
 }
 .field-label:first-child { margin-top: 0; }
+
+/* ─── Day pills (modal) ─── */
 
 .day-chips {
   display: flex;
   gap: 4px;
 }
 
-.day-chip {
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: 1px solid #ddd;
-  background: #fff;
-  font-size: 13px;
+.day-pill {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--fb-font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  border-radius: var(--fb-radius);
+  border: 1px solid var(--fb-rule);
+  background: transparent;
+  color: var(--fb-ink-3);
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
-.day-chip.active {
-  background: #2c2c2c;
+.day-pill.active {
+  background: var(--fb-accent);
+  border-color: var(--fb-accent);
   color: #fff;
-  border-color: #2c2c2c;
 }
 
 .quick-days {
@@ -338,6 +449,14 @@ body {
   gap: 6px;
   margin-top: 8px;
 }
+
+.btn-small {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 10.5px;
+}
+
+/* ─── Time row ─── */
 
 .time-row {
   display: flex;
@@ -348,9 +467,11 @@ body {
 
 .overnight-hint {
   font-size: 13px;
-  color: #b88a00;
+  color: var(--fb-warn);
   margin-top: 6px;
 }
+
+/* ─── Checkbox / radio ─── */
 
 .checkbox-row {
   margin-bottom: 12px;
@@ -361,37 +482,8 @@ body {
   align-items: center;
   gap: 8px;
   cursor: pointer;
+  color: var(--fb-ink-2);
 }
-
-.schedule-summary {
-  font-size: 14px;
-  color: #555;
-  background: #f8f7f4;
-  padding: 10px 14px;
-  border-radius: 8px;
-  line-height: 1.5;
-}
-
-.settings-group {
-  margin-bottom: 24px;
-}
-.settings-group h3 {
-  font-size: 15px;
-  font-weight: 600;
-  margin-bottom: 8px;
-}
-
-.icon-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 4px;
-  color: #777;
-  display: inline-flex;
-  align-items: center;
-}
-.icon-btn:hover { color: #2c2c2c; }
-.icon-btn svg { display: block; }
 
 .action-row {
   display: flex;
@@ -403,7 +495,82 @@ body {
   align-items: center;
   gap: 6px;
   cursor: pointer;
+  color: var(--fb-ink-2);
 }
+
+.schedule-summary {
+  font-size: 14px;
+  color: var(--fb-ink-2);
+  background: var(--fb-bg);
+  padding: 10px 14px;
+  border: 1px solid var(--fb-rule);
+  border-radius: var(--fb-radius);
+  line-height: 1.5;
+}
+
+/* ─── Settings ─── */
+
+.settings-group {
+  margin-bottom: 24px;
+}
+.settings-group h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--fb-ink);
+}
+
+/* ─── List cards (settings tab) ─── */
+
+.list-card {
+  background: var(--fb-card);
+  border: 1px solid var(--fb-rule);
+  border-radius: var(--fb-radius);
+  padding: 16px;
+}
+
+.list-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.list-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fb-ink);
+}
+
+.list-card-actions {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.list-card-subtitle {
+  font-family: var(--fb-font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--fb-ink-3);
+}
+
+/* ─── Icon button ─── */
+
+.icon-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  color: var(--fb-ink-3);
+  display: inline-flex;
+  align-items: center;
+}
+.icon-btn:hover { color: var(--fb-ink); }
+.icon-btn svg { display: block; }
+
+/* ─── Usage ─── */
 
 .usage-grid {
   display: grid;
@@ -412,24 +579,36 @@ body {
 }
 
 .usage-stat {
-  background: #fff;
-  border: 1px solid #e5e3de;
-  border-radius: 10px;
-  padding: 16px;
+  background: var(--fb-card);
+  border: 1px solid var(--fb-rule);
+  border-radius: var(--fb-radius);
+  padding: 20px;
   text-align: center;
 }
 
 .usage-number {
+  font-family: var(--fb-font-mono);
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 600;
+  color: var(--fb-accent);
   margin-bottom: 4px;
 }
 
 .usage-label {
-  font-size: 12px;
-  color: #777;
+  font-family: var(--fb-font-mono);
+  font-size: 10.5px;
+  color: var(--fb-ink-3);
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.07em;
+}
+
+/* ─── Coaching ─── */
+
+.coaching-heading {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--fb-ink);
 }
 
 .coaching-list {
@@ -439,30 +618,30 @@ body {
 }
 
 .coaching-card {
-  background: #fff;
-  border: 1px solid #e5e3de;
-  border-radius: 10px;
+  background: var(--fb-card);
+  border: 1px solid var(--fb-rule);
+  border-radius: var(--fb-radius);
   padding: 14px 16px;
   display: flex;
   align-items: flex-start;
   gap: 12px;
 }
 
-.coaching-icon { flex-shrink: 0; color: #555; display: flex; align-items: center; }
+.coaching-icon { flex-shrink: 0; color: var(--fb-ink-2); display: flex; align-items: center; }
 
 .coaching-text {
   font-size: 14px;
   line-height: 1.5;
-  color: #444;
+  color: var(--fb-ink-2);
 }
 
 .coaching-dismiss {
   background: none;
   border: none;
-  color: #ccc;
+  color: var(--fb-ink-4);
   cursor: pointer;
   font-size: 16px;
   margin-left: auto;
   flex-shrink: 0;
 }
-.coaching-dismiss:hover { color: #999; }
+.coaching-dismiss:hover { color: var(--fb-ink-3); }

@@ -4,71 +4,156 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Welcome to Focus Block</title>
+  <link rel="stylesheet" href="focus-block-tokens.css">
   <link rel="stylesheet" href="onboarding.css">
 </head>
 <body>
-  <div class="container">
-    <div class="hero">
-      <div class="hero-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg></div>
-      <h1>Focus Block</h1>
-      <p class="tagline">A calm commitment device for your focus. Free, private, fully yours.</p>
-    </div>
+  <div class="ob-card">
 
-    <div class="templates">
-      <h2>Get started in one tap</h2>
-      <p class="templates-desc">Pick a template — you can always change it later.</p>
-
-      <div class="template-grid">
-        <button class="template-card" data-template="work">
-          <span class="template-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg></span>
-          <span class="template-name">Work focus</span>
-          <span class="template-desc">Block social media, weekdays, 9am–5pm</span>
-        </button>
-
-        <button class="template-card" data-template="bedtime">
-          <span class="template-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
-          <span class="template-name">Bedtime</span>
-          <span class="template-desc">Block social + streaming, every day, 10pm–7am</span>
-        </button>
-
-        <button class="template-card" data-template="deepwork">
-          <span class="template-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
-          <span class="template-name">Deep work</span>
-          <span class="template-desc">Block everything except your essentials, on demand</span>
-        </button>
-
-        <button class="template-card" data-template="custom">
-          <span class="template-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></span>
-          <span class="template-name">Custom</span>
-          <span class="template-desc">Pick your own sites, days, and times</span>
-        </button>
-      </div>
-    </div>
-
-    <div class="alt-actions">
-      <button class="link-btn" id="skip-btn">Start from scratch</button>
-    </div>
-
-    <div id="passphrase-nudge" class="nudge" style="display:none">
-      <div class="nudge-content">
-        <p class="nudge-text"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Your schedule is live! Want to make it stick?</p>
-        <p class="nudge-sub">Set a commitment phrase — a short reminder of <em>why</em> you're focusing. You'll type it to override a block.</p>
-        <div class="nudge-input-row">
-          <input type="text" id="passphrase-input" class="input" placeholder="e.g. I'm building something important">
-          <button class="btn btn-primary" id="save-passphrase">Set phrase</button>
+    <!-- ====== STEP 1: Template Selection ====== -->
+    <div id="step-1" class="ob-step">
+      <div class="ob-header">
+        <div class="ob-header-left">
+          <div class="fb-cframe ob-hero-icon">
+            <i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i>
+            <span id="hero-icon"></span>
+          </div>
+          <div class="ob-header-text">
+            <h1 class="ob-title">Welcome to Focus Block</h1>
+            <span class="fb-mono-cap">Private &middot; Local &middot; No account</span>
+          </div>
         </div>
-        <button class="link-btn" id="skip-passphrase">Skip for now</button>
+        <div class="ob-steps-indicator" id="steps-indicator">
+          <span class="ob-step-dash ob-step-dash--active"></span>
+          <span class="ob-step-dash"></span>
+          <span class="ob-step-dash"></span>
+        </div>
+      </div>
+
+      <div class="ob-section">
+        <span class="fb-mono-cap fb-mono-cap--blue">/// Pick a starting point</span>
+
+        <div class="ob-template-grid">
+          <button class="ob-template-card" data-template="work">
+            <div class="ob-template-icon-frame">
+              <span id="tpl-icon-work"></span>
+            </div>
+            <div class="ob-template-name">Work Focus</div>
+            <div class="ob-template-desc">Block social &amp; news, Mon&ndash;Fri 9&ndash;5.</div>
+          </button>
+
+          <button class="ob-template-card" data-template="bedtime">
+            <div class="ob-template-icon-frame">
+              <span id="tpl-icon-bedtime"></span>
+            </div>
+            <div class="ob-template-name">Bedtime</div>
+            <div class="ob-template-desc">Wind down &mdash; block everything 10pm&ndash;6am.</div>
+          </button>
+
+          <button class="ob-template-card" data-template="deepwork">
+            <div class="ob-template-icon-frame">
+              <span id="tpl-icon-deepwork"></span>
+            </div>
+            <div class="ob-template-name">Deep Work</div>
+            <div class="ob-template-desc">Hard block, allowlist only, 90-min runs.</div>
+          </button>
+
+          <button class="ob-template-card" data-template="custom">
+            <div class="ob-template-icon-frame">
+              <span id="tpl-icon-custom"></span>
+            </div>
+            <div class="ob-template-name">Custom</div>
+            <div class="ob-template-desc">Build your own schedule from scratch.</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="ob-footer">
+        <button class="ob-link-btn fb-mono-cap" id="start-scratch-btn">Start from scratch</button>
+        <button class="fb-btn fb-btn--ink" id="continue-btn" disabled>
+          Continue <span id="continue-arrow"></span>
+        </button>
       </div>
     </div>
 
-    <div id="confirmation" class="confirmation" style="display:none">
-      <div class="confirm-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
-      <p class="confirm-text" id="confirm-text"></p>
-      <button class="btn btn-primary" id="open-options">View your schedules</button>
+    <!-- ====== STEP 2: Commitment Phrase ====== -->
+    <div id="step-2" class="ob-step" style="display:none">
+      <div class="ob-header">
+        <div class="ob-header-left">
+          <span class="fb-mono-cap fb-mono-cap--blue">/// Optional &middot; Add friction</span>
+        </div>
+        <div class="ob-steps-indicator" id="steps-indicator-2">
+          <span class="ob-step-dash ob-step-dash--active"></span>
+          <span class="ob-step-dash ob-step-dash--active"></span>
+          <span class="ob-step-dash"></span>
+        </div>
+      </div>
+
+      <div class="ob-section ob-section--phrase">
+        <h1 class="ob-title">Set a commitment phrase.</h1>
+        <p class="ob-body">When you try to override a block, Focus Block asks you to type this phrase first. A small pause that keeps you honest. You can change or remove it anytime.</p>
+
+        <div class="ob-field-group">
+          <label class="fb-mono-cap" for="passphrase-input">Commitment phrase</label>
+          <input type="text" id="passphrase-input" class="fb-field" placeholder="e.g. I'm building something important">
+        </div>
+
+        <div class="fb-callout">
+          Tip: make it a sentence that reminds you <em>why</em> you set this up. The longer it is, the more friction it adds.
+        </div>
+      </div>
+
+      <div class="ob-footer">
+        <button class="ob-link-btn fb-mono-cap" id="skip-phrase-btn">Skip for now</button>
+        <button class="fb-btn fb-btn--ink" id="save-phrase-btn">
+          Save &amp; continue <span id="save-arrow"></span>
+        </button>
+      </div>
     </div>
+
+    <!-- ====== STEP 3: Confirmation ====== -->
+    <div id="step-3" class="ob-step" style="display:none">
+      <div class="ob-header ob-header--center">
+        <div class="ob-steps-indicator" id="steps-indicator-3">
+          <span class="ob-step-dash ob-step-dash--active"></span>
+          <span class="ob-step-dash ob-step-dash--active"></span>
+          <span class="ob-step-dash ob-step-dash--active"></span>
+        </div>
+      </div>
+
+      <div class="ob-section ob-section--confirm">
+        <div class="fb-cframe ob-confirm-icon">
+          <i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i>
+          <span id="confirm-check-icon"></span>
+        </div>
+        <h1 class="ob-title">You're all set.</h1>
+        <p class="ob-body ob-body--centered" id="confirm-text"></p>
+
+        <div class="ob-stats-row">
+          <div class="ob-stat">
+            <span class="ob-stat-value" id="stat-schedules">1</span>
+            <span class="fb-mono-cap">Schedule</span>
+          </div>
+          <div class="ob-stat">
+            <span class="ob-stat-value" id="stat-sites">0</span>
+            <span class="fb-mono-cap">Sites</span>
+          </div>
+          <div class="ob-stat">
+            <span class="ob-stat-value" id="stat-phrase">Off</span>
+            <span class="fb-mono-cap">Phrase</span>
+          </div>
+        </div>
+
+        <button class="fb-btn fb-btn--ink ob-btn--full" id="open-options-btn">
+          View your schedules <span id="options-arrow"></span>
+        </button>
+      </div>
+    </div>
+
   </div>
 
   <script src="storage.js"></script>
+  <script src="icons.js"></script>
   <script src="onboarding.js"></script>
 </body>
 </html>
