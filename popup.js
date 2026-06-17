@@ -1,5 +1,3 @@
-// ─── Header setup ───
-
 document.getElementById('header-left').innerHTML =
   icon('shield-check', 18) + '<span>Focus Block</span>';
 
@@ -8,12 +6,7 @@ document.getElementById('open-settings').addEventListener('click', () => {
   chrome.runtime.openOptionsPage();
 });
 
-// ─── State ───
-
 let _focusSessionCache = null;
-let _blockedDomainCount = 0;
-
-// ─── Status ───
 
 async function updateStatus() {
   const [schedules, lists, allowlist, focusSession] = await Promise.all([
@@ -21,36 +14,32 @@ async function updateStatus() {
   ]);
 
   _focusSessionCache = focusSession;
-
   const result = getActiveBlockedDomains(schedules, lists, allowlist, focusSession);
   const container = document.getElementById('current-status');
 
   if (result.blackout) {
     container.innerHTML = `
-      <div class="status-card status-card--active">
-        <span class="status-dot status-dot--blue"></span>
-        <span class="status-text">Session active &middot; <strong>${esc(result.scheduleName)}</strong></span>
+      <div class="border border-rule border-l-2 border-l-accent p-3 flex items-center gap-2.5 bg-card">
+        <span class="w-2 h-2 rounded-pill bg-accent shrink-0"></span>
+        <span class="font-mono text-[13px] text-ink-2">Session active &middot; <strong class="font-semibold text-ink">${esc(result.scheduleName)}</strong></span>
       </div>`;
   } else if (result.domains && result.domains.length > 0) {
-    _blockedDomainCount = result.domains.length;
     const activeSchedules = schedules.filter(s => isScheduleActive(s));
     const names = activeSchedules.map(s => s.name).join(', ');
     container.innerHTML = `
-      <div class="status-card status-card--active">
-        <span class="status-dot status-dot--blue"></span>
-        <span class="status-text">Session active${names ? ' &middot; <strong>' + esc(names) + '</strong>' : ''}</span>
+      <div class="border border-rule border-l-2 border-l-accent p-3 flex items-center gap-2.5 bg-card">
+        <span class="w-2 h-2 rounded-pill bg-accent shrink-0"></span>
+        <span class="font-mono text-[13px] text-ink-2">Session active${names ? ' &middot; <strong class="font-semibold text-ink">' + esc(names) + '</strong>' : ''}</span>
       </div>`;
   } else {
-    _blockedDomainCount = 0;
     const armedCount = schedules.filter(s => s.enabled).length;
     container.innerHTML = `
-      <div class="status-card">
-        <span class="status-dot status-dot--gray"></span>
-        <span class="status-text">No active block &middot; ${armedCount} schedule${armedCount !== 1 ? 's' : ''} armed</span>
+      <div class="border border-rule p-3 flex items-center gap-2.5 bg-card">
+        <span class="w-2 h-2 rounded-pill bg-ink-4 shrink-0"></span>
+        <span class="font-mono text-[13px] text-ink-2">No active block &middot; ${armedCount} schedule${armedCount !== 1 ? 's' : ''} armed</span>
       </div>`;
   }
 
-  // Focus session display toggle
   const focusActiveSection = document.getElementById('focus-active-section');
   const focusStartSection = document.getElementById('focus-start-section');
 
@@ -77,21 +66,18 @@ function updateFocusTimer(endTime, session) {
   document.getElementById('focus-timer').textContent =
     `${minutes}:${seconds.toString().padStart(2, '0')}`;
 
-  // Progress bar
   if (session) {
     const totalDuration = session.endTime - (session.startTime || (session.endTime - remaining));
     const elapsed = totalDuration - remaining;
     const pct = Math.min(100, Math.max(0, (elapsed / totalDuration) * 100));
     document.getElementById('focus-bar-fill').style.width = pct + '%';
 
-    // Total time label
     const totalMin = Math.floor(totalDuration / 60000);
     const totalH = Math.floor(totalMin / 60);
     const totalM = totalMin % 60;
     document.getElementById('focus-total-time').textContent =
       totalH > 0 ? `${totalH}:${totalM.toString().padStart(2, '0')}` : `0:${totalM.toString().padStart(2, '0')}`;
 
-    // Blocking count
     const count = session.domains ? session.domains.length : 0;
     const blockingLabel = session.blackout ? 'BLACKOUT MODE' : `BLOCKING ${count} SITE${count !== 1 ? 'S' : ''}`;
     document.getElementById('focus-blocking-count').textContent = blockingLabel;
@@ -100,14 +86,11 @@ function updateFocusTimer(endTime, session) {
   setTimeout(() => updateFocusTimer(endTime, session || _focusSessionCache), 1000);
 }
 
-// ─── Focus Now ───
-
-document.querySelectorAll('.focus-duration-box').forEach(btn => {
+document.querySelectorAll('[data-minutes]').forEach(btn => {
   btn.addEventListener('click', async () => {
     const minutes = Number(btn.dataset.minutes);
     const blackout = document.getElementById('focus-blackout').checked;
 
-    // Collect all currently blocked domains from schedules
     const [schedules, lists] = await Promise.all([getSchedules(), getLists()]);
     const domains = new Set();
     for (const schedule of schedules) {
@@ -133,14 +116,12 @@ document.getElementById('end-focus').addEventListener('click', () => {
   });
 });
 
-// ─── Quick Block (current tab) ───
-
 async function updateCurrentSite() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   const container = document.getElementById('current-site-info');
 
   if (!tab || !tab.url || tab.url.startsWith('chrome://') || tab.url.startsWith('chrome-extension://')) {
-    container.innerHTML = '<span class="popup-no-site">No blockable site on this tab</span>';
+    container.innerHTML = '<span class="text-[13px] text-ink-3">No blockable site on this tab</span>';
     return;
   }
 
@@ -148,7 +129,7 @@ async function updateCurrentSite() {
   try {
     hostname = new URL(tab.url).hostname.replace(/^www\./, '');
   } catch {
-    container.innerHTML = '<span class="popup-no-site">No blockable site on this tab</span>';
+    container.innerHTML = '<span class="text-[13px] text-ink-3">No blockable site on this tab</span>';
     return;
   }
 
@@ -165,41 +146,33 @@ async function updateCurrentSite() {
     return effective.some(d => domainMatches(hostname, d));
   });
 
+  const faviconHtml = `<div class="w-7 h-7 border border-rule flex items-center justify-center font-mono text-xs text-ink-3 bg-elev shrink-0">${esc(firstLetter)}</div>`;
+  const infoHtml = `
+    <div class="flex-1 min-w-0">
+      <div class="text-sm font-semibold text-ink truncate">${esc(hostname)}</div>
+      <div class="mono-cap mt-px">CURRENT TAB</div>
+    </div>`;
+
   if (isAllowed) {
     container.innerHTML = `
-      <div class="quick-block-row">
-        <div class="quick-block-favicon">${esc(firstLetter)}</div>
-        <div class="quick-block-info">
-          <div class="quick-block-domain">${esc(hostname)}</div>
-          <div class="quick-block-meta">CURRENT TAB</div>
-        </div>
-        <span class="quick-block-status">On your allowlist</span>
+      <div class="flex items-center gap-2.5">
+        ${faviconHtml}${infoHtml}
+        <span class="text-[13px] text-ink-3">On your allowlist</span>
       </div>`;
   } else if (isBlocked) {
     container.innerHTML = `
-      <div class="quick-block-row">
-        <div class="quick-block-favicon">${esc(firstLetter)}</div>
-        <div class="quick-block-info">
-          <div class="quick-block-domain">${esc(hostname)}</div>
-          <div class="quick-block-meta">CURRENT TAB</div>
-        </div>
-        <span class="quick-block-status">Currently blocked</span>
+      <div class="flex items-center gap-2.5">
+        ${faviconHtml}${infoHtml}
+        <span class="text-[13px] text-ink-3">Currently blocked</span>
       </div>`;
   } else {
     container.innerHTML = `
-      <div class="quick-block-row">
-        <div class="quick-block-favicon">${esc(firstLetter)}</div>
-        <div class="quick-block-info">
-          <div class="quick-block-domain">${esc(hostname)}</div>
-          <div class="quick-block-meta">CURRENT TAB</div>
-        </div>
-        <div class="quick-block-action">
-          <button class="fb-btn fb-btn--ink" id="quick-block-btn">BLOCK SITE</button>
-        </div>
+      <div class="flex items-center gap-2.5">
+        ${faviconHtml}${infoHtml}
+        <button class="btn btn-ink shrink-0" id="quick-block-btn">BLOCK SITE</button>
       </div>`;
 
     document.getElementById('quick-block-btn').addEventListener('click', async () => {
-      // I6 fix: use a dedicated always-on "Quick blocks" schedule
       const allSchedules = await getSchedules();
       let targetSchedule = allSchedules.find(s => s.name === 'Quick blocks');
       if (!targetSchedule) {
@@ -233,6 +206,5 @@ function esc(str) {
   return div.innerHTML;
 }
 
-// Init
 updateStatus();
 updateCurrentSite();

@@ -4,270 +4,277 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Focus Block — Settings</title>
-  <link rel="stylesheet" href="focus-block-tokens.css">
-  <link rel="stylesheet" href="options.css">
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <div class="app">
-    <header class="header">
-      <div class="header-top">
-        <div class="header-left">
-          <span class="header-logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg></span>
-          <span class="header-title">Focus Block</span>
-          <span class="fb-chip header-chip">SETTINGS</span>
+<body class="dotfield bg-bg text-ink font-sans min-h-screen py-10 px-6">
+  <div class="max-w-[720px] mx-auto bg-card border border-ink p-8">
+    <header class="mb-8">
+      <div class="flex items-center justify-between mb-5">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center text-ink"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg></span>
+          <span class="text-[15px] font-semibold text-ink">Focus Block</span>
+          <span class="chip chip-accent h-6 px-2 text-[10px]">SETTINGS</span>
         </div>
-        <div class="header-right">
-          <span class="fb-mono-cap">V1.0 &middot; LOCAL ONLY</span>
+        <div class="flex items-center">
+          <span class="mono-cap">V1.0 &middot; LOCAL ONLY</span>
         </div>
       </div>
-      <nav class="tabs">
-        <button class="tab active" data-tab="schedules"><span class="tab-num">01</span> SCHEDULES</button>
-        <button class="tab" data-tab="allowed"><span class="tab-num">02</span> ALLOWED SITES</button>
-        <button class="tab" data-tab="usage"><span class="tab-num">03</span> USAGE</button>
-        <button class="tab" data-tab="settings"><span class="tab-num">04</span> SETTINGS</button>
+      <nav class="flex border-b border-rule">
+        <button class="tab active bg-transparent border-none py-2.5 px-4 font-mono text-[11.5px] uppercase tracking-[0.06em] text-ink-3 cursor-pointer border-b-2 border-b-transparent -mb-px transition-colors duration-150 hover:text-ink" data-tab="schedules"><span class="opacity-60 mr-1">01</span> SCHEDULES</button>
+        <button class="tab bg-transparent border-none py-2.5 px-4 font-mono text-[11.5px] uppercase tracking-[0.06em] text-ink-3 cursor-pointer border-b-2 border-b-transparent -mb-px transition-colors duration-150 hover:text-ink" data-tab="allowed"><span class="opacity-60 mr-1">02</span> ALLOWED SITES</button>
+        <button class="tab bg-transparent border-none py-2.5 px-4 font-mono text-[11.5px] uppercase tracking-[0.06em] text-ink-3 cursor-pointer border-b-2 border-b-transparent -mb-px transition-colors duration-150 hover:text-ink" data-tab="usage"><span class="opacity-60 mr-1">03</span> USAGE</button>
+        <button class="tab bg-transparent border-none py-2.5 px-4 font-mono text-[11.5px] uppercase tracking-[0.06em] text-ink-3 cursor-pointer border-b-2 border-b-transparent -mb-px transition-colors duration-150 hover:text-ink" data-tab="lists"><span class="opacity-60 mr-1">04</span> SITE LISTS</button>
+        <button class="tab bg-transparent border-none py-2.5 px-4 font-mono text-[11.5px] uppercase tracking-[0.06em] text-ink-3 cursor-pointer border-b-2 border-b-transparent -mb-px transition-colors duration-150 hover:text-ink" data-tab="settings"><span class="opacity-60 mr-1">05</span> SETTINGS</button>
       </nav>
     </header>
 
-    <main class="content">
+    <main>
       <!-- Schedules Tab -->
       <section id="tab-schedules" class="tab-content active">
-        <div class="section-header">
-          <div class="section-header-left">
-            <h2>Schedules</h2>
-            <span class="fb-mono-cap section-meta" id="schedules-meta"></span>
+        <div class="flex justify-between items-start mb-5">
+          <div class="flex flex-col gap-1">
+            <h2 class="text-[22px] font-medium text-ink">Schedules</h2>
+            <span class="mono-cap mt-0.5" id="schedules-meta"></span>
           </div>
-          <button class="fb-btn fb-btn--ink" id="add-schedule">+ NEW SCHEDULE</button>
+          <button class="btn btn-ink" id="add-schedule">+ NEW SCHEDULE</button>
         </div>
-        <div id="schedules-list" class="card-list"></div>
-        <div id="schedules-empty" class="empty-state" style="display:none">
-          <p class="empty-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></p>
-          <p class="empty-title">No schedules yet</p>
-          <p class="empty-desc">Create a schedule to start blocking distracting sites on a recurring basis.</p>
-          <button class="fb-btn fb-btn--ink" id="add-schedule-empty">CREATE YOUR FIRST SCHEDULE</button>
+        <div id="schedules-list" class="flex flex-col gap-3"></div>
+        <div id="schedules-empty" class="text-center py-12 px-6" style="display:none">
+          <p class="mb-3 text-ink-4"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></p>
+          <p class="text-[16px] font-semibold mb-2 text-ink">No schedules yet</p>
+          <p class="text-sm text-ink-3 mb-5">Create a schedule to start blocking distracting sites on a recurring basis.</p>
+          <button class="btn btn-ink" id="add-schedule-empty">CREATE YOUR FIRST SCHEDULE</button>
         </div>
       </section>
 
       <!-- Allowed Sites Tab -->
-      <section id="tab-allowed" class="tab-content">
-        <div class="section-header">
-          <div class="section-header-left">
-            <h2>Allowed Sites</h2>
-            <span class="fb-mono-cap section-meta">NEVER BLOCKED &middot; EVEN IN BLACKOUT</span>
+      <section id="tab-allowed" class="tab-content hidden">
+        <div class="flex justify-between items-start mb-5">
+          <div class="flex flex-col gap-1">
+            <h2 class="text-[22px] font-medium text-ink">Allowed Sites</h2>
+            <span class="mono-cap mt-0.5">NEVER BLOCKED &middot; EVEN IN BLACKOUT</span>
           </div>
         </div>
-        <div class="input-row">
-          <input type="text" id="allowlist-input" placeholder="add a domain — e.g. docs.google.com" class="fb-field">
-          <button class="fb-btn fb-btn--ink" id="add-allowlist">+ ADD</button>
+        <div class="flex gap-2 mb-3">
+          <input type="text" id="allowlist-input" placeholder="add a domain — e.g. docs.google.com" class="field flex-1">
+          <button class="btn btn-ink" id="add-allowlist">+ ADD</button>
         </div>
-        <div class="allowlist-label fb-mono-cap fb-mono-cap--blue" id="allowlist-count"></div>
-        <div id="allowlist-items" class="chip-list"></div>
-        <div class="fb-callout allowlist-callout">
+        <div class="mono-cap text-accent mb-2.5" id="allowlist-count"></div>
+        <div id="allowlist-items" class="flex flex-wrap gap-1.5 min-h-8"></div>
+        <div class="callout mt-5">
           Allowed sites take priority over every schedule. Use this for tools you genuinely need during a blackout — keep the list short to avoid loopholes.
         </div>
       </section>
 
       <!-- Usage Tab -->
-      <section id="tab-usage" class="tab-content">
-        <div class="section-header">
-          <div class="section-header-left">
-            <h2>Usage</h2>
-            <span class="fb-mono-cap section-meta">LOCAL-ONLY FOCUS INSIGHTS</span>
+      <section id="tab-usage" class="tab-content hidden">
+        <div class="flex justify-between items-start mb-5">
+          <div class="flex flex-col gap-1">
+            <h2 class="text-[22px] font-medium text-ink">Usage</h2>
+            <span class="mono-cap mt-0.5">LOCAL-ONLY FOCUS INSIGHTS</span>
           </div>
         </div>
 
-        <div id="usage-stats" class="usage-grid"></div>
+        <div id="usage-stats" class="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-3"></div>
 
-        <div id="coaching-section" style="margin-top:24px">
-          <h3 class="coaching-heading">Insights</h3>
-          <div id="coaching-nudges" class="coaching-list"></div>
-          <div id="coaching-empty" class="empty-state" style="display:none">
-            <p class="empty-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></p>
-            <p class="empty-title">Keep going</p>
-            <p class="empty-desc">Insights will appear as you use Focus Block. They're based on your local data only.</p>
+        <div id="coaching-section" class="mt-6">
+          <h3 class="text-[15px] font-semibold mb-3 text-ink">Insights</h3>
+          <div id="coaching-nudges" class="flex flex-col gap-2"></div>
+          <div id="coaching-empty" class="text-center py-12 px-6" style="display:none">
+            <p class="mb-3 text-ink-4"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></p>
+            <p class="text-[16px] font-semibold mb-2 text-ink">Keep going</p>
+            <p class="text-sm text-ink-3 mb-5">Insights will appear as you use Focus Block. They're based on your local data only.</p>
           </div>
         </div>
       </section>
 
+      <!-- Site Lists Tab -->
+      <section id="tab-lists" class="tab-content hidden">
+        <div class="flex justify-between items-start mb-5">
+          <div class="flex flex-col gap-1">
+            <h2 class="text-[22px] font-medium text-ink">Site Lists</h2>
+            <span class="mono-cap mt-0.5">REUSABLE COLLECTIONS &middot; ATTACH TO SCHEDULES</span>
+          </div>
+          <button class="btn btn-ink" id="add-list">+ NEW LIST</button>
+        </div>
+        <div id="lists-container" class="flex flex-col gap-3"></div>
+        <div id="lists-empty" class="text-center py-12 px-6" style="display:none">
+          <p class="text-sm text-ink-3 mb-5">No lists yet. Lists let you group sites and reuse them across schedules.</p>
+          <button class="btn btn-ink" id="add-list-empty">CREATE A LIST</button>
+        </div>
+        <div class="callout mt-5">
+          Lists are reusable groups of sites you can attach to any schedule. Edit a list once and every schedule using it updates automatically.
+        </div>
+      </section>
+
       <!-- Settings Tab -->
-      <section id="tab-settings" class="tab-content">
-        <div class="section-header">
-          <div class="section-header-left">
-            <h2>Settings</h2>
-            <span class="fb-mono-cap section-meta">PREFERENCES &middot; LOCAL STORAGE</span>
+      <section id="tab-settings" class="tab-content hidden">
+        <div class="flex justify-between items-start mb-5">
+          <div class="flex flex-col gap-1">
+            <h2 class="text-[22px] font-medium text-ink">Settings</h2>
+            <span class="mono-cap mt-0.5">PREFERENCES &middot; LOCAL STORAGE</span>
           </div>
         </div>
 
-        <div class="settings-group">
-          <h3>Commitment phrase</h3>
-          <p class="section-desc">Your reason for focusing. You'll type it to override a block — a moment to remember why you set it.</p>
+        <div class="mb-6">
+          <h3 class="text-[15px] font-semibold mb-2">Commitment phrase</h3>
+          <p class="text-sm text-ink-3 mb-4 leading-relaxed">Your reason for focusing. You'll type it to override a block — a moment to remember why you set it.</p>
           <div id="passphrase-current" style="display:none">
-            <p class="section-desc" style="margin-bottom:8px">Current phrase: <strong id="current-phrase-display"></strong></p>
+            <p class="text-sm text-ink-3 mb-2">Current phrase: <strong id="current-phrase-display"></strong></p>
           </div>
           <div id="passphrase-change-section">
             <div id="passphrase-verify" style="display:none">
-              <label class="field-label">TYPE YOUR CURRENT PHRASE FIRST</label>
-              <input type="text" id="settings-verify-phrase" class="fb-field" autocomplete="off" style="margin-bottom:8px">
+              <label class="block font-mono text-[10.5px] font-medium uppercase tracking-[0.07em] text-ink-3 mb-1.5">TYPE YOUR CURRENT PHRASE FIRST</label>
+              <input type="text" id="settings-verify-phrase" class="field" autocomplete="off" style="margin-bottom:8px">
             </div>
-            <label class="field-label" id="new-phrase-label">SET YOUR PHRASE</label>
-            <div class="input-row">
-              <input type="text" id="settings-new-phrase" class="fb-field" placeholder="e.g. I'm building something important" autocomplete="off">
-              <button class="fb-btn fb-btn--ink" id="save-phrase-btn">SAVE</button>
+            <label class="block font-mono text-[10.5px] font-medium uppercase tracking-[0.07em] text-ink-3 mb-1.5" id="new-phrase-label">SET YOUR PHRASE</label>
+            <div class="flex gap-2 mb-3">
+              <input type="text" id="settings-new-phrase" class="field flex-1" placeholder="e.g. I'm building something important" autocomplete="off">
+              <button class="btn btn-ink" id="save-phrase-btn">SAVE</button>
             </div>
           </div>
         </div>
 
-        <div class="settings-group">
-          <h3>Friction level</h3>
-          <p class="section-desc">How much resistance before you can override a block.</p>
-          <select class="fb-field" id="friction-level" style="width:auto">
+        <div class="mb-6">
+          <h3 class="text-[15px] font-semibold mb-2">Friction level</h3>
+          <p class="text-sm text-ink-3 mb-4 leading-relaxed">How much resistance before you can override a block.</p>
+          <select class="field w-auto" id="friction-level">
             <option value="none">None — instant override</option>
             <option value="wait">Short wait — 5 second pause</option>
             <option value="passphrase" selected>Passphrase — type your commitment phrase</option>
           </select>
         </div>
 
-        <div class="settings-group">
-          <h3>Cooldown</h3>
-          <p class="section-desc">Seconds to wait before confirming "end block early." Gives you time to reconsider.</p>
-          <input type="number" class="fb-field" id="cooldown-seconds" min="0" max="120" value="30" style="width:100px">
+        <div class="mb-6">
+          <h3 class="text-[15px] font-semibold mb-2">Cooldown</h3>
+          <p class="text-sm text-ink-3 mb-4 leading-relaxed">Seconds to wait before confirming "end block early." Gives you time to reconsider.</p>
+          <input type="number" class="field w-[100px]" id="cooldown-seconds" min="0" max="120" value="30">
         </div>
 
-        <div class="settings-group">
-          <h3>Site lists</h3>
-          <div class="section-header" style="margin-bottom:8px">
-            <p class="section-desc" style="margin-bottom:0">Reusable collections of sites. Attach a list to any schedule.</p>
-            <button class="fb-btn fb-btn--ink" id="add-list">+ NEW LIST</button>
-          </div>
-          <div id="lists-container" class="card-list"></div>
-          <div id="lists-empty" class="empty-state" style="display:none;padding:16px">
-            <p class="empty-desc">No lists yet. Lists let you group sites and reuse them across schedules.</p>
-            <button class="fb-btn fb-btn--ink" id="add-list-empty">CREATE A LIST</button>
+        <div class="mb-6">
+          <h3 class="text-[15px] font-semibold mb-2">Chrome sync</h3>
+          <p class="text-sm text-ink-3 mb-4 leading-relaxed">Sync schedules, lists, and settings across your Chrome profiles. Usage data stays local.</p>
+          <div class="mb-3">
+            <label class="text-sm flex items-center gap-2 cursor-pointer text-ink-2"><input type="checkbox" id="sync-toggle"> Enable Chrome sync</label>
           </div>
         </div>
 
-        <div class="settings-group">
-          <h3>Chrome sync</h3>
-          <p class="section-desc">Sync schedules, lists, and settings across your Chrome profiles. Usage data stays local.</p>
-          <div class="checkbox-row">
-            <label><input type="checkbox" id="sync-toggle"> Enable Chrome sync</label>
-          </div>
-        </div>
-
-        <div class="settings-group">
-          <h3>Data</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="fb-btn fb-btn--outline" id="export-btn">EXPORT SETTINGS</button>
-            <button class="fb-btn fb-btn--outline" id="import-btn">IMPORT SETTINGS</button>
+        <div class="mb-6">
+          <h3 class="text-[15px] font-semibold mb-2">Data</h3>
+          <div class="flex gap-2 flex-wrap">
+            <button class="btn btn-outline" id="export-btn">EXPORT SETTINGS</button>
+            <button class="btn btn-outline" id="import-btn">IMPORT SETTINGS</button>
             <input type="file" id="import-file" accept=".json" style="display:none">
           </div>
         </div>
 
-        <div class="settings-group">
-          <h3>About</h3>
-          <p class="section-desc">Focus Block v1.0 — Free, fully local, zero data collection. Your browsing data never leaves your device.</p>
+        <div class="mb-6">
+          <h3 class="text-[15px] font-semibold mb-2">About</h3>
+          <p class="text-sm text-ink-3 leading-relaxed">Focus Block v1.0 — Free, fully local, zero data collection. Your browsing data never leaves your device.</p>
         </div>
       </section>
     </main>
 
     <!-- Schedule Editor Modal -->
-    <div class="modal-overlay" id="schedule-modal" style="display:none">
-      <div class="modal">
-        <div class="modal-header">
-          <h2 id="modal-title">New schedule</h2>
-          <button class="modal-close" id="modal-close">&times;</button>
+    <div class="fixed inset-0 bg-black/40 flex items-center justify-center z-100" id="schedule-modal" style="display:none">
+      <div class="bg-card border border-ink w-[90%] max-w-[520px] max-h-[85vh] overflow-y-auto shadow-pop">
+        <div class="flex justify-between items-center px-6 pt-5 pb-3">
+          <h2 class="text-[18px] font-semibold text-ink" id="modal-title">New schedule</h2>
+          <button class="bg-transparent border-none text-[24px] cursor-pointer text-ink-3 hover:text-ink px-1" id="modal-close">&times;</button>
         </div>
-        <div class="modal-body">
-          <label class="field-label">NAME</label>
-          <input type="text" id="sched-name" class="fb-field" placeholder="e.g. Work focus">
+        <div class="px-6 pb-5">
+          <label class="block font-mono text-[10.5px] font-medium uppercase tracking-[0.07em] text-ink-3 mb-1.5">NAME</label>
+          <input type="text" id="sched-name" class="field" placeholder="e.g. Work focus">
 
-          <label class="field-label">DAYS</label>
-          <div class="day-chips" id="sched-days">
-            <button class="day-pill" data-day="1">M</button>
-            <button class="day-pill" data-day="2">T</button>
-            <button class="day-pill" data-day="3">W</button>
-            <button class="day-pill" data-day="4">T</button>
-            <button class="day-pill" data-day="5">F</button>
-            <button class="day-pill" data-day="6">S</button>
-            <button class="day-pill" data-day="0">S</button>
+          <label class="block font-mono text-[10.5px] font-medium uppercase tracking-[0.07em] text-ink-3 mb-1.5 mt-4">DAYS</label>
+          <div class="flex gap-1" id="sched-days">
+            <button class="day-pill w-7 h-7 inline-flex items-center justify-center font-mono text-[10.5px] font-medium border border-rule text-ink-3 cursor-pointer transition-colors duration-150 bg-transparent" data-day="1">M</button>
+            <button class="day-pill w-7 h-7 inline-flex items-center justify-center font-mono text-[10.5px] font-medium border border-rule text-ink-3 cursor-pointer transition-colors duration-150 bg-transparent" data-day="2">T</button>
+            <button class="day-pill w-7 h-7 inline-flex items-center justify-center font-mono text-[10.5px] font-medium border border-rule text-ink-3 cursor-pointer transition-colors duration-150 bg-transparent" data-day="3">W</button>
+            <button class="day-pill w-7 h-7 inline-flex items-center justify-center font-mono text-[10.5px] font-medium border border-rule text-ink-3 cursor-pointer transition-colors duration-150 bg-transparent" data-day="4">T</button>
+            <button class="day-pill w-7 h-7 inline-flex items-center justify-center font-mono text-[10.5px] font-medium border border-rule text-ink-3 cursor-pointer transition-colors duration-150 bg-transparent" data-day="5">F</button>
+            <button class="day-pill w-7 h-7 inline-flex items-center justify-center font-mono text-[10.5px] font-medium border border-rule text-ink-3 cursor-pointer transition-colors duration-150 bg-transparent" data-day="6">S</button>
+            <button class="day-pill w-7 h-7 inline-flex items-center justify-center font-mono text-[10.5px] font-medium border border-rule text-ink-3 cursor-pointer transition-colors duration-150 bg-transparent" data-day="0">S</button>
           </div>
-          <div class="quick-days">
-            <button class="fb-btn fb-btn--outline btn-small" id="days-weekdays">WEEKDAYS</button>
-            <button class="fb-btn fb-btn--outline btn-small" id="days-everyday">EVERY DAY</button>
-            <button class="fb-btn fb-btn--outline btn-small" id="days-weekends">WEEKENDS</button>
+          <div class="flex gap-1.5 mt-2">
+            <button class="btn btn-outline h-[30px] px-2.5 text-[10.5px]" id="days-weekdays">WEEKDAYS</button>
+            <button class="btn btn-outline h-[30px] px-2.5 text-[10.5px]" id="days-everyday">EVERY DAY</button>
+            <button class="btn btn-outline h-[30px] px-2.5 text-[10.5px]" id="days-weekends">WEEKENDS</button>
           </div>
 
-          <div class="time-row">
-            <div class="time-field">
-              <label class="field-label">START</label>
-              <input type="time" id="sched-start" class="fb-field" value="09:00">
+          <div class="flex gap-4 mt-2">
+            <div class="flex-1">
+              <label class="block font-mono text-[10.5px] font-medium uppercase tracking-[0.07em] text-ink-3 mb-1.5 mt-4">START</label>
+              <input type="time" id="sched-start" class="field" value="09:00">
             </div>
-            <div class="time-field">
-              <label class="field-label">END</label>
-              <input type="time" id="sched-end" class="fb-field" value="17:00">
+            <div class="flex-1">
+              <label class="block font-mono text-[10.5px] font-medium uppercase tracking-[0.07em] text-ink-3 mb-1.5 mt-4">END</label>
+              <input type="time" id="sched-end" class="field" value="17:00">
             </div>
           </div>
-          <p class="overnight-hint" id="overnight-hint" style="display:none">Overnight — ends the next morning</p>
+          <p class="text-[13px] text-warn mt-1.5" id="overnight-hint" style="display:none">Overnight — ends the next morning</p>
 
-          <label class="field-label">BLOCK THESE SITES</label>
-          <div class="checkbox-row">
-            <label><input type="checkbox" id="sched-blackout"> Block everything except allowed sites</label>
+          <label class="block font-mono text-[10.5px] font-medium uppercase tracking-[0.07em] text-ink-3 mb-1.5 mt-4">BLOCK THESE SITES</label>
+          <div class="mb-3">
+            <label class="text-sm flex items-center gap-2 cursor-pointer text-ink-2"><input type="checkbox" id="sched-blackout"> Block everything except allowed sites</label>
           </div>
           <div id="sched-sites-section">
-            <div class="input-row">
-              <input type="text" id="sched-site-input" class="fb-field" placeholder="e.g. youtube.com">
-              <button class="fb-btn fb-btn--outline" id="sched-add-site">ADD</button>
+            <div class="flex gap-2 mb-3">
+              <input type="text" id="sched-site-input" class="field flex-1" placeholder="e.g. youtube.com">
+              <button class="btn btn-outline" id="sched-add-site">ADD</button>
             </div>
-            <div id="sched-site-chips" class="chip-list"></div>
+            <div id="sched-site-chips" class="flex flex-wrap gap-1.5 min-h-8"></div>
 
-            <label class="field-label" style="margin-top:16px">ATTACH LISTS</label>
-            <div id="sched-list-chips" class="chip-list"></div>
+            <label class="block font-mono text-[10.5px] font-medium uppercase tracking-[0.07em] text-ink-3 mb-1.5 mt-4">ATTACH LISTS</label>
+            <div id="sched-list-chips" class="flex flex-wrap gap-1.5 min-h-8"></div>
           </div>
 
-          <label class="field-label" style="margin-top:16px">ACTION</label>
-          <div class="action-row">
-            <label class="radio-label"><input type="radio" name="sched-action" value="block" checked> Show block page</label>
-            <label class="radio-label"><input type="radio" name="sched-action" value="redirect"> Redirect to URL</label>
+          <label class="block font-mono text-[10.5px] font-medium uppercase tracking-[0.07em] text-ink-3 mb-1.5 mt-4">ACTION</label>
+          <div class="flex gap-4">
+            <label class="text-sm flex items-center gap-1.5 cursor-pointer text-ink-2"><input type="radio" name="sched-action" value="block" checked> Show block page</label>
+            <label class="text-sm flex items-center gap-1.5 cursor-pointer text-ink-2"><input type="radio" name="sched-action" value="redirect"> Redirect to URL</label>
           </div>
           <div id="redirect-url-section" style="display:none">
-            <input type="url" id="sched-redirect-url" class="fb-field" placeholder="https://example.com" style="margin-top:8px">
+            <input type="url" id="sched-redirect-url" class="field mt-2" placeholder="https://example.com">
           </div>
 
-          <label class="field-label" style="margin-top:16px">SUMMARY</label>
-          <p class="schedule-summary" id="sched-summary"></p>
+          <label class="block font-mono text-[10.5px] font-medium uppercase tracking-[0.07em] text-ink-3 mb-1.5 mt-4">SUMMARY</label>
+          <p class="text-sm text-ink-2 bg-bg py-2.5 px-3.5 border border-rule leading-relaxed" id="sched-summary"></p>
         </div>
-        <div class="modal-footer">
-          <button class="fb-btn fb-btn--ghost" id="modal-cancel">CANCEL</button>
-          <button class="fb-btn fb-btn--ink" id="modal-save">SAVE SCHEDULE</button>
+        <div class="flex justify-end gap-2 px-6 pb-5 pt-3 border-t border-rule">
+          <button class="btn btn-ghost" id="modal-cancel">CANCEL</button>
+          <button class="btn btn-ink" id="modal-save">SAVE SCHEDULE</button>
         </div>
       </div>
     </div>
 
     <!-- List Editor Modal -->
-    <div class="modal-overlay" id="list-modal" style="display:none">
-      <div class="modal">
-        <div class="modal-header">
-          <h2 id="list-modal-title">New list</h2>
-          <button class="modal-close" id="list-modal-close">&times;</button>
+    <div class="fixed inset-0 bg-black/40 flex items-center justify-center z-100" id="list-modal" style="display:none">
+      <div class="bg-card border border-ink w-[90%] max-w-[520px] max-h-[85vh] overflow-y-auto shadow-pop">
+        <div class="flex justify-between items-center px-6 pt-5 pb-3">
+          <h2 class="text-[18px] font-semibold text-ink" id="list-modal-title">New list</h2>
+          <button class="bg-transparent border-none text-[24px] cursor-pointer text-ink-3 hover:text-ink px-1" id="list-modal-close">&times;</button>
         </div>
-        <div class="modal-body">
-          <label class="field-label">LIST NAME</label>
-          <input type="text" id="list-name" class="fb-field" placeholder="e.g. Social media">
+        <div class="px-6 pb-5">
+          <label class="block font-mono text-[10.5px] font-medium uppercase tracking-[0.07em] text-ink-3 mb-1.5">LIST NAME</label>
+          <input type="text" id="list-name" class="field" placeholder="e.g. Social media">
 
-          <label class="field-label">SITES</label>
-          <div class="input-row">
-            <input type="text" id="list-site-input" class="fb-field" placeholder="e.g. twitter.com">
-            <button class="fb-btn fb-btn--outline" id="list-add-site">ADD</button>
+          <label class="block font-mono text-[10.5px] font-medium uppercase tracking-[0.07em] text-ink-3 mb-1.5 mt-4">SITES</label>
+          <div class="flex gap-2 mb-3">
+            <input type="text" id="list-site-input" class="field flex-1" placeholder="e.g. twitter.com">
+            <button class="btn btn-outline" id="list-add-site">ADD</button>
           </div>
-          <div id="list-site-chips" class="chip-list"></div>
+          <div id="list-site-chips" class="flex flex-wrap gap-1.5 min-h-8"></div>
         </div>
-        <div class="modal-footer">
-          <button class="fb-btn fb-btn--ghost" id="list-modal-cancel">CANCEL</button>
-          <button class="fb-btn fb-btn--ink" id="list-modal-save">SAVE LIST</button>
+        <div class="flex justify-end gap-2 px-6 pb-5 pt-3 border-t border-rule">
+          <button class="btn btn-ghost" id="list-modal-cancel">CANCEL</button>
+          <button class="btn btn-ink" id="list-modal-save">SAVE LIST</button>
         </div>
       </div>
     </div>
   </div>
 
+  <script>if(!window.chrome?.runtime?.id)document.write('<script src="scripts/mock-chrome.js"><\/script>')</script>
   <script src="storage.js"></script>
   <script src="schedule-engine.js"></script>
   <script src="icons.js"></script>
