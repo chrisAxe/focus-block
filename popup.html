@@ -4,70 +4,67 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Focus Block</title>
-  <link rel="stylesheet" href="focus-block-tokens.css">
-  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <div class="popup">
-    <!-- Header -->
-    <div class="popup-header">
-      <div class="popup-header__left" id="header-left"></div>
-      <button class="popup-header__settings" id="open-settings" title="Settings"></button>
+<body class="w-[360px] bg-card text-ink font-sans">
+  <div class="p-5">
+
+    <div class="flex justify-between items-center pb-4 border-b border-rule-2">
+      <div class="flex items-center gap-2 text-[16px] font-semibold" id="header-left"></div>
+      <button class="w-9 h-9 inline-flex items-center justify-center border border-rule text-ink-3 hover:text-ink hover:border-ink cursor-pointer" id="open-settings" title="Settings"></button>
     </div>
 
-    <!-- Status -->
-    <div class="popup-section" id="status-section">
-      <span class="fb-mono-cap">/// STATUS</span>
-      <div id="current-status"></div>
+    <div class="py-4 border-b border-rule-2" id="status-section">
+      <span class="mono-cap">/// STATUS</span>
+      <div id="current-status" class="mt-2.5"></div>
     </div>
 
-    <!-- Focus session (shown when active) -->
-    <div class="popup-section" id="focus-active-section" style="display:none">
-      <span class="fb-mono-cap fb-mono-cap--blue">/// TIME REMAINING</span>
-      <div class="focus-timer-display">
-        <div class="focus-timer-value" id="focus-timer">00:00</div>
-        <div class="focus-timer-bar">
-          <div class="focus-timer-bar__fill" id="focus-bar-fill"></div>
+    <div class="py-4 border-b border-rule-2" id="focus-active-section" style="display:none">
+      <span class="mono-cap text-accent">/// TIME REMAINING</span>
+      <div class="mt-1 mb-3">
+        <div class="font-mono text-[72px] font-semibold text-accent tracking-tight leading-none mb-2" id="focus-timer">00:00</div>
+        <div class="w-full h-1 bg-rule-2 overflow-hidden">
+          <div class="h-full bg-accent transition-[width] duration-1000 linear" id="focus-bar-fill"></div>
         </div>
-        <div class="focus-timer-meta">
-          <span class="fb-mono-cap">00:00</span>
-          <span class="fb-mono-cap" id="focus-blocking-count">BLOCKING 0 SITES</span>
-          <span class="fb-mono-cap" id="focus-total-time">0:00</span>
+        <div class="flex justify-between items-center mt-1.5">
+          <span class="mono-cap">00:00</span>
+          <span class="mono-cap" id="focus-blocking-count">BLOCKING 0 SITES</span>
+          <span class="mono-cap" id="focus-total-time">0:00</span>
         </div>
       </div>
-      <button class="fb-btn fb-btn--ghost popup-btn-full" id="end-focus">END FOCUS EARLY</button>
+      <button class="btn btn-ghost w-full" id="end-focus">END FOCUS EARLY</button>
     </div>
 
-    <!-- Focus start (shown when no session) -->
-    <div class="popup-section" id="focus-start-section">
-      <span class="fb-mono-cap">/// START A FOCUS SESSION</span>
-      <div class="focus-durations">
-        <button class="focus-duration-box" data-minutes="25">
-          <span class="focus-duration-box__number">25</span>
-          <span class="focus-duration-box__label">MIN</span>
+    <div class="py-4 border-b border-rule-2" id="focus-start-section">
+      <span class="mono-cap">/// START A FOCUS SESSION</span>
+      <div class="flex gap-2 mt-2.5 mb-3">
+        <button class="flex-1 border border-rule py-[18px] flex flex-col items-center gap-1 cursor-pointer hover:border-ink hover:bg-ink group transition-colors duration-150" data-minutes="25">
+          <span class="text-[32px] font-semibold text-ink leading-none group-hover:text-bg">25</span>
+          <span class="mono-cap group-hover:text-bg">MIN</span>
         </button>
-        <button class="focus-duration-box" data-minutes="60">
-          <span class="focus-duration-box__number">1</span>
-          <span class="focus-duration-box__label">HOUR</span>
+        <button class="flex-1 border border-rule py-[18px] flex flex-col items-center gap-1 cursor-pointer hover:border-ink hover:bg-ink group transition-colors duration-150" data-minutes="60">
+          <span class="text-[32px] font-semibold text-ink leading-none group-hover:text-bg">1</span>
+          <span class="mono-cap group-hover:text-bg">HOUR</span>
         </button>
-        <button class="focus-duration-box" data-minutes="120">
-          <span class="focus-duration-box__number">2</span>
-          <span class="focus-duration-box__label">HOURS</span>
+        <button class="flex-1 border border-rule py-[18px] flex flex-col items-center gap-1 cursor-pointer hover:border-ink hover:bg-ink group transition-colors duration-150" data-minutes="120">
+          <span class="text-[32px] font-semibold text-ink leading-none group-hover:text-bg">2</span>
+          <span class="mono-cap group-hover:text-bg">HOURS</span>
         </button>
       </div>
-      <label class="popup-checkbox">
-        <input type="checkbox" id="focus-blackout">
-        <span class="popup-checkbox__box" id="focus-blackout-box"></span>
-        <span class="popup-checkbox__text">Block <strong>everything</strong> except allowed sites</span>
+      <label class="flex items-center gap-2.5 cursor-pointer text-sm text-ink-2">
+        <input type="checkbox" id="focus-blackout" class="absolute opacity-0 w-0 h-0">
+        <span class="fb-check"></span>
+        <span>Block <strong class="font-semibold text-ink">everything</strong> except allowed sites</span>
       </label>
     </div>
 
-    <!-- Quick block -->
-    <div class="popup-section" id="quick-block-section">
-      <span class="fb-mono-cap">/// QUICK BLOCK</span>
-      <div id="current-site-info"></div>
+    <div class="pt-4" id="quick-block-section">
+      <span class="mono-cap">/// QUICK BLOCK</span>
+      <div id="current-site-info" class="mt-2.5"></div>
     </div>
+
   </div>
+  <script>if(!window.chrome?.runtime?.id)document.write('<script src="scripts/mock-chrome.js"><\/script>')</script>
   <script src="storage.js"></script>
   <script src="matching.js"></script>
   <script src="schedule-engine.js"></script>

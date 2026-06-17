@@ -1,12 +1,30 @@
 // Tab navigation
 document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-    tab.classList.add('active');
-    document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+    document.querySelectorAll('.tab').forEach(t => {
+      t.classList.remove('active', 'text-ink', 'border-b-accent');
+      t.classList.add('text-ink-3', 'border-b-transparent');
+    });
+    document.querySelectorAll('.tab-content').forEach(c => {
+      c.classList.remove('active');
+      c.classList.add('hidden');
+    });
+    tab.classList.add('active', 'text-ink', 'border-b-accent');
+    tab.classList.remove('text-ink-3', 'border-b-transparent');
+    const target = document.getElementById('tab-' + tab.dataset.tab);
+    target.classList.remove('hidden');
+    target.classList.add('active');
   });
 });
+
+// Set initial active tab styles
+(function() {
+  const activeTab = document.querySelector('.tab.active');
+  if (activeTab) {
+    activeTab.classList.add('text-ink', 'border-b-accent');
+    activeTab.classList.remove('text-ink-3', 'border-b-transparent');
+  }
+})();
 
 // ─── State ───
 
@@ -81,39 +99,41 @@ async function renderSchedules() {
 
     // Type chip — accent for BLOCK, ink for BLACKOUT, muted for REDIRECT
     let typeLabel = 'BLOCK';
-    let typeChipClass = 'fb-chip--accent';
-    if (s.blackout) { typeLabel = 'BLACKOUT'; typeChipClass = 'fb-chip--ink'; }
-    else if (s.action === 'redirect') { typeLabel = 'REDIRECT'; typeChipClass = 'fb-chip--muted'; }
+    let typeChipClass = 'chip-accent';
+    if (s.blackout) { typeLabel = 'BLACKOUT'; typeChipClass = 'chip-ink'; }
+    else if (s.action === 'redirect') { typeLabel = 'REDIRECT'; typeChipClass = 'chip-muted'; }
 
     // Day pills — order: M T W T F S S (1,2,3,4,5,6,0)
     const dayOrder = [1, 2, 3, 4, 5, 6, 0];
     const scheduleDays = s.days || [];
     const dayPillsHtml = dayOrder.map(d => {
       const active = scheduleDays.length === 0 || scheduleDays.includes(d);
-      return `<span class="day-pill-display${active ? ' day-pill-display--active' : ''}">${dayLetters[d]}</span>`;
+      return `<span class="w-7 h-7 inline-flex items-center justify-center font-mono text-[10.5px] font-medium italic border ${active ? 'bg-accent border-accent text-white' : 'border-rule text-ink-3'}">${dayLetters[d]}</span>`;
     }).join('');
 
     const escapedId = esc(s.id);
-    const enabledClass = s.enabled ? 'sched-card--enabled' : 'sched-card--disabled';
+    const borderClass = s.enabled ? 'border-l-2 border-l-accent' : 'border-l-2 border-l-rule';
+    const nameClass = s.enabled ? 'text-ink' : 'text-ink-3';
+    const detailsClass = s.enabled ? 'text-ink-3' : 'text-ink-4';
     const statusLabel = s.enabled ? 'ARMED' : 'PAUSED';
 
     return `
-      <div class="sched-card ${enabledClass}">
-        <div class="sched-card-body">
-          <div class="sched-card-name-row">
-            <span class="sched-card-name">${esc(s.name)}</span>
-            <span class="fb-chip sched-card-type ${typeChipClass}">${typeLabel}</span>
+      <div class="bg-card border border-rule p-5 flex justify-between items-center gap-4 ${borderClass}">
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="text-[15px] font-semibold ${nameClass}">${esc(s.name)}</span>
+            <span class="chip ${typeChipClass} h-6 px-2 text-[10px]">${typeLabel}</span>
           </div>
-          <div class="sched-card-details">${detailStr}</div>
-          <div class="sched-card-days">${dayPillsHtml}</div>
+          <div class="mono-cap mb-2.5 ${detailsClass}">${detailStr}</div>
+          <div class="flex gap-1">${dayPillsHtml}</div>
         </div>
-        <div class="sched-card-right">
-          <span class="sched-card-status">${statusLabel}</span>
+        <div class="flex flex-col items-center gap-1.5 shrink-0 pl-5 border-l border-rule-2">
+          <span class="mono-cap">${statusLabel}</span>
           <label class="toggle">
             <input type="checkbox" ${s.enabled ? 'checked' : ''} data-action="toggle" data-id="${escapedId}">
             <span class="toggle-slider"></span>
           </label>
-          <div class="sched-card-actions">
+          <div class="flex gap-1 items-center mt-1">
             <button class="icon-btn" data-action="edit" data-id="${escapedId}" title="Edit">${icon('pencil')}</button>
             <button class="icon-btn" data-action="delete" data-id="${escapedId}" title="Delete">${icon('trash')}</button>
           </div>
@@ -177,7 +197,15 @@ function openScheduleModal(schedule) {
 
   const days = schedule ? (schedule.days || []) : [1, 2, 3, 4, 5];
   document.querySelectorAll('.day-pill').forEach(chip => {
-    chip.classList.toggle('active', days.includes(Number(chip.dataset.day)));
+    const isActive = days.includes(Number(chip.dataset.day));
+    chip.classList.toggle('active', isActive);
+    if (isActive) {
+      chip.classList.add('bg-accent', 'border-accent', 'text-white');
+      chip.classList.remove('border-rule', 'text-ink-3');
+    } else {
+      chip.classList.remove('bg-accent', 'border-accent', 'text-white');
+      chip.classList.add('border-rule', 'text-ink-3');
+    }
   });
 
   document.getElementById('sched-start').value = schedule ? schedule.startTime : '09:00';
@@ -213,7 +241,7 @@ function closeScheduleModal() {
 function renderModalSites() {
   const container = document.getElementById('sched-site-chips');
   container.innerHTML = modalSites.map((site, i) => `
-    <span class="fb-chip">${esc(site)}<button class="chip-remove" onclick="removeModalSite(${i})">&times;</button></span>
+    <span class="chip">${esc(site)}<button class="chip-remove" onclick="removeModalSite(${i})">&times;</button></span>
   `).join('');
 }
 
@@ -231,11 +259,11 @@ async function renderModalListChips() {
   const available = allLists.filter(l => !modalListIds.includes(l.id));
 
   let html = attached.map(l => `
-    <span class="fb-chip chip-list-ref">${esc(l.name)} · ${l.sites.length} sites<button class="chip-remove" onclick="detachList('${l.id}')">&times;</button></span>
+    <span class="chip border-accent-soft bg-accent-faint text-accent">${esc(l.name)} · ${l.sites.length} sites<button class="chip-remove" onclick="detachList('${l.id}')">&times;</button></span>
   `).join('');
 
   if (available.length > 0) {
-    html += `<select class="fb-field" style="width:auto;padding:4px 8px;font-size:13px;height:auto" onchange="attachList(this.value);this.selectedIndex=0">
+    html += `<select class="field w-auto py-1 px-2 text-[13px] h-auto" onchange="attachList(this.value);this.selectedIndex=0">
       <option value="">+ attach list</option>
       ${available.map(l => `<option value="${l.id}">${esc(l.name)} (${l.sites.length})</option>`).join('')}
     </select>`;
@@ -336,6 +364,14 @@ async function saveCurrentSchedule() {
 document.querySelectorAll('.day-pill').forEach(chip => {
   chip.addEventListener('click', () => {
     chip.classList.toggle('active');
+    const isActive = chip.classList.contains('active');
+    if (isActive) {
+      chip.classList.add('bg-accent', 'border-accent', 'text-white');
+      chip.classList.remove('border-rule', 'text-ink-3');
+    } else {
+      chip.classList.remove('bg-accent', 'border-accent', 'text-white');
+      chip.classList.add('border-rule', 'text-ink-3');
+    }
     updateSummary();
   });
 });
@@ -351,19 +387,38 @@ document.querySelectorAll('input[name="sched-action"]').forEach(r => {
 // Quick day selectors
 document.getElementById('days-weekdays').addEventListener('click', () => {
   document.querySelectorAll('.day-pill').forEach(c => {
-    c.classList.toggle('active', [1,2,3,4,5].includes(Number(c.dataset.day)));
+    const isActive = [1,2,3,4,5].includes(Number(c.dataset.day));
+    c.classList.toggle('active', isActive);
+    if (isActive) {
+      c.classList.add('bg-accent', 'border-accent', 'text-white');
+      c.classList.remove('border-rule', 'text-ink-3');
+    } else {
+      c.classList.remove('bg-accent', 'border-accent', 'text-white');
+      c.classList.add('border-rule', 'text-ink-3');
+    }
   });
   updateSummary();
 });
 
 document.getElementById('days-everyday').addEventListener('click', () => {
-  document.querySelectorAll('.day-pill').forEach(c => c.classList.add('active'));
+  document.querySelectorAll('.day-pill').forEach(c => {
+    c.classList.add('active', 'bg-accent', 'border-accent', 'text-white');
+    c.classList.remove('border-rule', 'text-ink-3');
+  });
   updateSummary();
 });
 
 document.getElementById('days-weekends').addEventListener('click', () => {
   document.querySelectorAll('.day-pill').forEach(c => {
-    c.classList.toggle('active', [0,6].includes(Number(c.dataset.day)));
+    const isActive = [0,6].includes(Number(c.dataset.day));
+    c.classList.toggle('active', isActive);
+    if (isActive) {
+      c.classList.add('bg-accent', 'border-accent', 'text-white');
+      c.classList.remove('border-rule', 'text-ink-3');
+    } else {
+      c.classList.remove('bg-accent', 'border-accent', 'text-white');
+      c.classList.add('border-rule', 'text-ink-3');
+    }
   });
   updateSummary();
 });
@@ -418,7 +473,7 @@ async function renderAllowlist() {
   }
 
   container.innerHTML = allowlist.map((site, i) => `
-    <span class="fb-chip">${esc(site)}<button class="chip-remove" onclick="removeAllowlistItem(${i})">&times;</button></span>
+    <span class="chip">${esc(site)}<button class="chip-remove" onclick="removeAllowlistItem(${i})">&times;</button></span>
   `).join('');
 }
 
@@ -471,15 +526,15 @@ async function renderLists() {
     const usedStr = usedIn.length > 0 ? `Used in ${usedIn.map(s => esc(s.name)).join(', ')}` : 'Not used in any schedule';
 
     return `
-      <div class="list-card">
-        <div class="list-card-header">
-          <span class="list-card-title">${esc(l.name)}</span>
-          <div class="list-card-actions">
+      <div class="bg-card border border-rule p-4">
+        <div class="flex justify-between items-center mb-1">
+          <span class="text-[15px] font-semibold text-ink">${esc(l.name)}</span>
+          <div class="flex gap-1 items-center">
             <button class="icon-btn" onclick="editList('${l.id}')" title="Edit">${icon('pencil')}</button>
             <button class="icon-btn" onclick="removeList('${l.id}')" title="Delete">${icon('trash')}</button>
           </div>
         </div>
-        <div class="list-card-subtitle">${l.sites.length} SITES · ${usedStr.toUpperCase()}</div>
+        <div class="mono-cap">${l.sites.length} SITES · ${usedStr.toUpperCase()}</div>
       </div>
     `;
   }).join('');
@@ -517,7 +572,7 @@ function closeListModal() {
 function renderListModalSites() {
   const container = document.getElementById('list-site-chips');
   container.innerHTML = listModalSites.map((site, i) => `
-    <span class="fb-chip">${esc(site)}<button class="chip-remove" onclick="removeListModalSite(${i})">&times;</button></span>
+    <span class="chip">${esc(site)}<button class="chip-remove" onclick="removeListModalSite(${i})">&times;</button></span>
   `).join('');
 }
 
@@ -605,21 +660,21 @@ async function renderUsage() {
   }
 
   statsContainer.innerHTML = `
-    <div class="usage-stat">
-      <div class="usage-number">${todayBlocks}</div>
-      <div class="usage-label">Blocks today</div>
+    <div class="bg-card border border-rule p-5 text-center">
+      <div class="font-mono text-[28px] font-semibold text-accent mb-1">${todayBlocks}</div>
+      <div class="mono-cap">Blocks today</div>
     </div>
-    <div class="usage-stat">
-      <div class="usage-number">${weekBlocks}</div>
-      <div class="usage-label">Blocks this week</div>
+    <div class="bg-card border border-rule p-5 text-center">
+      <div class="font-mono text-[28px] font-semibold text-accent mb-1">${weekBlocks}</div>
+      <div class="mono-cap">Blocks this week</div>
     </div>
-    <div class="usage-stat">
-      <div class="usage-number">${todaySnoozes}</div>
-      <div class="usage-label">Snoozes today</div>
+    <div class="bg-card border border-rule p-5 text-center">
+      <div class="font-mono text-[28px] font-semibold text-accent mb-1">${todaySnoozes}</div>
+      <div class="mono-cap">Snoozes today</div>
     </div>
-    <div class="usage-stat">
-      <div class="usage-number">${weekEscapes}</div>
-      <div class="usage-label">Overrides this week</div>
+    <div class="bg-card border border-rule p-5 text-center">
+      <div class="font-mono text-[28px] font-semibold text-accent mb-1">${weekEscapes}</div>
+      <div class="mono-cap">Overrides this week</div>
     </div>
   `;
 
@@ -670,10 +725,10 @@ async function renderUsage() {
     nudgesContainer.style.display = 'flex';
     coachingEmpty.style.display = 'none';
     nudgesContainer.innerHTML = nudges.map((n, i) => `
-      <div class="coaching-card" id="nudge-${i}">
-        <span class="coaching-icon">${icon(n.iconName, 20)}</span>
-        <span class="coaching-text">${esc(n.text)}</span>
-        <button class="coaching-dismiss" onclick="this.parentElement.remove()" title="Dismiss">&times;</button>
+      <div class="bg-card border border-rule py-3.5 px-4 flex items-start gap-3" id="nudge-${i}">
+        <span class="shrink-0 text-ink-2 flex items-center">${icon(n.iconName, 20)}</span>
+        <span class="text-sm leading-relaxed text-ink-2">${esc(n.text)}</span>
+        <button class="bg-transparent border-none text-ink-4 cursor-pointer text-[16px] ml-auto shrink-0 hover:text-ink-3" onclick="this.parentElement.remove()" title="Dismiss">&times;</button>
       </div>
     `).join('');
   }

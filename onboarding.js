@@ -95,14 +95,23 @@ function showStep(step) {
 
 /* ── Template selection ── */
 
+/* Tailwind classes for template card states */
+const CARD_BASE = 'ob-template-card bg-card border border-rule p-5 cursor-pointer text-left flex flex-col transition-colors duration-150 hover:border-ink-3';
+const CARD_SELECTED = 'ob-template-card border-2 border-accent bg-accent-faint p-[19px] cursor-pointer text-left flex flex-col transition-colors duration-150';
+const ICON_FRAME_BASE = 'w-9 h-9 border border-rule flex items-center justify-center shrink-0';
+const ICON_FRAME_SELECTED = 'w-9 h-9 border border-accent-soft flex items-center justify-center shrink-0';
+
 function selectTemplate(key) {
   selectedTemplate = key;
 
   document.querySelectorAll('.ob-template-card').forEach(card => {
+    const iconFrame = card.querySelector('.shrink-0');
     if (card.dataset.template === key) {
-      card.classList.add('ob-template-card--selected');
+      card.className = CARD_SELECTED;
+      if (iconFrame) iconFrame.className = ICON_FRAME_SELECTED;
     } else {
-      card.classList.remove('ob-template-card--selected');
+      card.className = CARD_BASE;
+      if (iconFrame) iconFrame.className = ICON_FRAME_BASE;
     }
   });
 
