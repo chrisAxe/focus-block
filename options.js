@@ -54,6 +54,7 @@ async function renderSchedules() {
   if (schedules.length === 0) {
     container.style.display = 'none';
     empty.style.display = 'block';
+    renderEmptyTemplates();
     return;
   }
 
@@ -141,6 +142,36 @@ async function renderSchedules() {
       </div>
     `;
   }).join('');
+}
+
+// Empty-state: offer the onboarding template-and-teach flow inline.
+const EMPTY_TEMPLATE_META = [
+  { key: 'work', iconName: 'calendar', title: 'Work Focus', desc: 'Block social, Mon–Fri 9–5.' },
+  { key: 'bedtime', iconName: 'moon', title: 'Bedtime', desc: 'Wind down, 10pm–7am.' },
+  { key: 'deepwork', iconName: 'braces', title: 'Deep Work', desc: 'Hard block, allowlist only.' }
+];
+
+function renderEmptyTemplates() {
+  const container = document.getElementById('empty-templates');
+  if (!container) return;
+  container.innerHTML = EMPTY_TEMPLATE_META.map(t => `
+    <button class="ob-template-card bg-card border border-rule p-4 cursor-pointer text-left flex flex-col transition-colors duration-150 hover:border-ink-3" data-template="${t.key}">
+      <div class="w-9 h-9 border border-rule flex items-center justify-center shrink-0 text-ink-2">${icon(t.iconName, 20)}</div>
+      <div class="text-[14px] font-medium text-ink mt-3">${esc(t.title)}</div>
+      <div class="text-[12px] text-ink-3 leading-snug mt-1">${esc(t.desc)}</div>
+    </button>
+  `).join('');
+
+  container.onclick = async (e) => {
+    const card = e.target.closest('[data-template]');
+    if (!card) return;
+    container.style.pointerEvents = 'none';
+    await applyTemplateToStorage(card.dataset.template);
+    chrome.runtime.sendMessage({ type: 'refreshRules' });
+    container.style.pointerEvents = '';
+    await renderSchedules();
+    await renderLists();
+  };
 }
 
 window.toggleSchedule = async function(id, enabled) {
@@ -610,6 +641,44 @@ document.getElementById('list-site-input').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') document.getElementById('list-add-site').click();
 });
 
+// ─── Add from preset ───
+
+async function renderPresetPicker() {
+  await loadPresets();
+  const container = document.getElementById('preset-picker-items');
+  if (!container) return;
+  const lists = await getLists();
+  const order = ['social', 'news', 'streaming', 'adult'];
+
+  container.innerHTML = order.map(key => {
+    const p = PRESETS[key];
+    if (!p) return '';
+    const added = lists.some(l =>
+      (p.origin === 'live' && l.presetKey === key) || l.name === p.name
+    );
+    const liveTag = p.origin === 'live'
+      ? ' <span class="chip chip-accent h-[18px] px-1.5 text-[9px]">LIVE</span>'
+      : '';
+    return `<button class="btn btn-outline ${added ? 'opacity-40 cursor-not-allowed' : ''}" data-preset="${key}" ${added ? 'disabled' : ''}>${esc(p.name)} · ${p.sites.length}${added ? ' ✓' : liveTag}</button>`;
+  }).join('');
+
+  container.onclick = async (e) => {
+    const btn = e.target.closest('[data-preset]');
+    if (!btn || btn.disabled) return;
+    const { created } = await addPresetList(btn.dataset.preset);
+    if (created) chrome.runtime.sendMessage({ type: 'refreshRules' });
+    await renderLists();
+    await renderPresetPicker();
+  };
+}
+
+document.getElementById('add-preset-list').addEventListener('click', () => {
+  const picker = document.getElementById('preset-picker');
+  const showing = picker.style.display !== 'none';
+  picker.style.display = showing ? 'none' : 'block';
+  if (!showing) renderPresetPicker();
+});
+
 document.getElementById('add-list').addEventListener('click', () => openListModal(null));
 document.getElementById('add-list-empty').addEventListener('click', () => openListModal(null));
 document.getElementById('list-modal-close').addEventListener('click', closeListModal);
@@ -764,7 +833,35 @@ async function renderSettings() {
 
   // Sync
   document.getElementById('sync-toggle').checked = settings.syncEnabled || false;
+
+  // Floating on-page timer
+  document.getElementById('floating-timer-toggle').checked = settings.floatingTimer || false;
 }
+
+// Floating timer — opt-in, requests host access only on enable so the
+// default install keeps zero host permissions.
+document.getElementById('floating-timer-toggle').addEventListener('change', async (e) => {
+  const enable = e.target.checked;
+  if (enable) {
+    let granted = false;
+    try {
+      granted = await chrome.permissions.request({ origins: ['<all_urls>'] });
+    } catch { granted = false; }
+    if (!granted) {
+      e.target.checked = false;
+      return;
+    }
+  } else {
+    // Return to a clean, zero-host-permission state.
+    try { await chrome.permissions.remove({ origins: ['<all_urls>'] }); } catch { /* ignore */ }
+  }
+  await new Promise(resolve => {
+    chrome.runtime.sendMessage({ type: 'setFloatingTimer', enabled: enable }, () => {
+      void chrome.runtime.lastError;
+      resolve();
+    });
+  });
+});
 
 document.getElementById('save-phrase-btn').addEventListener('click', async () => {
   const settings = await getSettings();

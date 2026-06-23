@@ -1,67 +1,4 @@
-/* ── Presets ── */
-
-const PRESETS = {
-  social: null,
-  news: null,
-  streaming: null
-};
-
-async function loadPresets() {
-  for (const key of Object.keys(PRESETS)) {
-    try {
-      const url = chrome.runtime.getURL(`presets/${key}.json`);
-      const resp = await fetch(url);
-      PRESETS[key] = await resp.json();
-    } catch { /* preset not found */ }
-  }
-}
-
-/* ── Templates ── */
-
-const TEMPLATES = {
-  work: {
-    schedule: {
-      name: 'Work focus',
-      days: [1, 2, 3, 4, 5],
-      startTime: '09:00',
-      endTime: '17:00',
-      blackout: false,
-      adHocSites: [],
-      listIds: [],
-      enabled: true
-    },
-    presetKeys: ['social'],
-    label: 'Work Focus'
-  },
-  bedtime: {
-    schedule: {
-      name: 'Bedtime',
-      days: [0, 1, 2, 3, 4, 5, 6],
-      startTime: '22:00',
-      endTime: '07:00',
-      blackout: false,
-      adHocSites: [],
-      listIds: [],
-      enabled: true
-    },
-    presetKeys: ['social', 'streaming'],
-    label: 'Bedtime'
-  },
-  deepwork: {
-    schedule: {
-      name: 'Deep work',
-      days: [0, 1, 2, 3, 4, 5, 6],
-      startTime: '00:00',
-      endTime: '23:59',
-      blackout: true,
-      adHocSites: [],
-      listIds: [],
-      enabled: false
-    },
-    presetKeys: [],
-    label: 'Deep Work'
-  }
-};
+/* ── Presets + templates live in templates.js (shared) ── */
 
 /* ── State ── */
 
@@ -130,26 +67,10 @@ async function applyTemplate(templateKey) {
   const template = TEMPLATES[templateKey];
   if (!template) return;
 
-  // Create preset lists and attach them to the schedule
-  const listIds = [];
-  let siteCount = 0;
-  for (const presetKey of template.presetKeys) {
-    const preset = PRESETS[presetKey];
-    if (preset) {
-      const list = await saveList({
-        name: preset.name,
-        sites: [...preset.sites],
-        origin: 'frozen'
-      });
-      listIds.push(list.id);
-      siteCount += preset.sites.length;
-    }
-  }
-
+  // Create preset lists + schedule via the shared helper
+  const { siteCount } = await applyTemplateToStorage(templateKey);
   createdSiteCount = siteCount;
 
-  const schedule = { ...template.schedule, listIds };
-  await saveSchedule(schedule);
   chrome.runtime.sendMessage({ type: 'refreshRules' });
   await markOnboardingComplete();
 

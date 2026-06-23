@@ -9,7 +9,8 @@ const DEFAULT_DATA = {
     syncEnabled: false,
     cooldownSeconds: 30,
     snoozeDurationMinutes: 5,
-    onboardingComplete: false
+    onboardingComplete: false,
+    floatingTimer: false
   },
   focusSession: null,
   usage: {

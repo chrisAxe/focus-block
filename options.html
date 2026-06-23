@@ -39,11 +39,16 @@
           <button class="btn btn-ink" id="add-schedule">+ NEW SCHEDULE</button>
         </div>
         <div id="schedules-list" class="flex flex-col gap-3"></div>
-        <div id="schedules-empty" class="text-center py-12 px-6" style="display:none">
-          <p class="mb-3 text-ink-4"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></p>
-          <p class="text-[16px] font-semibold mb-2 text-ink">No schedules yet</p>
-          <p class="text-sm text-ink-3 mb-5">Create a schedule to start blocking distracting sites on a recurring basis.</p>
-          <button class="btn btn-ink" id="add-schedule-empty">CREATE YOUR FIRST SCHEDULE</button>
+        <div id="schedules-empty" class="py-10 px-2" style="display:none">
+          <div class="text-center mb-6">
+            <p class="mb-3 text-ink-4 flex justify-center"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></p>
+            <p class="text-[16px] font-semibold mb-2 text-ink">Start with a template</p>
+            <p class="text-sm text-ink-3">Pick a ready-made schedule, or build your own from scratch.</p>
+          </div>
+          <div id="empty-templates" class="grid grid-cols-3 gap-3 mb-5"></div>
+          <div class="text-center">
+            <button class="btn btn-outline" id="add-schedule-empty">+ BUILD FROM SCRATCH</button>
+          </div>
         </div>
       </section>
 
@@ -95,7 +100,15 @@
             <h2 class="text-[22px] font-medium text-ink">Site Lists</h2>
             <span class="mono-cap mt-0.5">REUSABLE COLLECTIONS &middot; ATTACH TO SCHEDULES</span>
           </div>
-          <button class="btn btn-ink" id="add-list">+ NEW LIST</button>
+          <div class="flex gap-2 shrink-0">
+            <button class="btn btn-outline" id="add-preset-list">+ FROM PRESET</button>
+            <button class="btn btn-ink" id="add-list">+ NEW LIST</button>
+          </div>
+        </div>
+        <div id="preset-picker" class="border border-rule bg-elev p-4 mb-4" style="display:none">
+          <div class="mono-cap mb-3">/// Bundled lists &middot; add as reusable collections</div>
+          <div id="preset-picker-items" class="flex flex-wrap gap-2"></div>
+          <p class="text-[12px] text-ink-3 mt-3 leading-relaxed">Lists tagged <span class="text-accent font-mono">LIVE</span> refresh automatically when Focus Block updates. Others are a snapshot you can edit freely.</p>
         </div>
         <div id="lists-container" class="flex flex-col gap-3"></div>
         <div id="lists-empty" class="text-center py-12 px-6" style="display:none">
@@ -156,6 +169,14 @@
           <p class="text-sm text-ink-3 mb-4 leading-relaxed">Sync schedules, lists, and settings across your Chrome profiles. Usage data stays local.</p>
           <div class="mb-3">
             <label class="text-sm flex items-center gap-2 cursor-pointer text-ink-2"><input type="checkbox" id="sync-toggle"> Enable Chrome sync</label>
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <h3 class="text-[15px] font-semibold mb-2">Floating on-page timer</h3>
+          <p class="text-sm text-ink-3 mb-4 leading-relaxed">Show a small countdown on the pages you visit while a block or Focus session is running. This is the only feature that asks for permission to display on websites — Focus Block still never sends your data anywhere.</p>
+          <div class="mb-3">
+            <label class="text-sm flex items-center gap-2 cursor-pointer text-ink-2"><input type="checkbox" id="floating-timer-toggle"> Show floating timer on web pages</label>
           </div>
         </div>
 
@@ -278,6 +299,7 @@
   <script src="storage.js"></script>
   <script src="schedule-engine.js"></script>
   <script src="icons.js"></script>
+  <script src="templates.js"></script>
   <script src="options.js"></script>
 </body>
 </html>
