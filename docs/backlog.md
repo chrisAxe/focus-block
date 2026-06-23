@@ -28,6 +28,7 @@ Features explicitly deferred in the design document.
 
 Working features with documented edges, in rough priority order.
 
+- [x] **Incognito requires user opt-in (Chrome design)** — extensions don't run in incognito unless the user enables "Allow in Incognito", so incognito is an easy bypass. Chrome forbids extensions from auto-granting this. Mitigated (2026-06-23): manifest declares `"incognito": "spanning"` so blocking works correctly once enabled, and the Settings tab detects access via `chrome.extension.isAllowedIncognitoAccess()` and nudges (with a deep-link to the toggle) when it's off. Kept Settings-only to avoid being invasive. *(D1 — commitment device, not security enforcement)*
 - [ ] **Sync payload sharding** — synced config is stored as a single `chrome.storage.sync` key, which has an 8KB-per-item quota. A very large config (dozens of lists with hundreds of sites) exceeds it and the sync write fails silently (caught, logged nowhere). Fix: shard the payload across multiple keys, or surface a "config too large to sync" notice in Settings. *(§12 quota note)*
 
 ## Ideas (not in design doc)

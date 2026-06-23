@@ -803,6 +803,51 @@ async function renderUsage() {
   }
 }
 
+// ─── Incognito status (detect + nudge, Settings-only) ───
+
+async function renderIncognitoStatus() {
+  const statusEl = document.getElementById('incognito-status');
+  const helpEl = document.getElementById('incognito-help');
+  if (!statusEl || !helpEl) return;
+
+  let allowed = null;
+  try {
+    allowed = await new Promise(resolve => {
+      if (chrome.extension && chrome.extension.isAllowedIncognitoAccess) {
+        chrome.extension.isAllowedIncognitoAccess(resolve);
+      } else {
+        resolve(null);
+      }
+    });
+  } catch {
+    allowed = null;
+  }
+
+  if (allowed === true) {
+    statusEl.style.display = 'block';
+    statusEl.style.borderLeftColor = 'var(--color-ok)';
+    statusEl.style.background = 'var(--color-ok-soft)';
+    statusEl.innerHTML = '<strong>Active in incognito.</strong> Your blocks apply in incognito windows too.';
+    helpEl.style.display = 'none';
+  } else if (allowed === false) {
+    statusEl.style.display = 'block';
+    statusEl.style.borderLeftColor = 'var(--color-warn)';
+    statusEl.style.background = 'var(--color-warn-soft)';
+    statusEl.innerHTML = '<strong>Not active in incognito.</strong> Incognito windows are currently unblocked.';
+    helpEl.style.display = 'block';
+  } else {
+    // Unknown (e.g. browser preview without the extension APIs) — stay quiet.
+    statusEl.style.display = 'none';
+    helpEl.style.display = 'none';
+  }
+}
+
+document.getElementById('open-ext-settings').addEventListener('click', () => {
+  try {
+    chrome.tabs.create({ url: 'chrome://extensions/?id=' + chrome.runtime.id });
+  } catch { /* not available outside the extension */ }
+});
+
 // ─── Settings ───
 
 async function renderSettings() {
@@ -969,6 +1014,7 @@ async function init() {
   await renderLists();
   await renderUsage();
   await renderSettings();
+  await renderIncognitoStatus();
 }
 
 init();
