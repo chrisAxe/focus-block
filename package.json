@@ -1,21 +1,23 @@
 {
-  "name": "asuncion-v1",
-  "version": "1.0.0",
-  "description": "",
-  "main": "background.js",
-  "directories": {
-    "doc": "docs"
-  },
+  "name": "focus-block",
+  "version": "0.1.0",
+  "description": "Focus Block Chrome Extension",
+  "type": "module",
   "scripts": {
-    "dev": "npx @tailwindcss/cli -i src/input.css -o styles.css --watch",
-    "build": "npx @tailwindcss/cli -i src/input.css -o styles.css --minify"
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "postinstall": "wxt prepare"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
   "devDependencies": {
+    "@preact/preset-vite": "^2.10.5",
     "@tailwindcss/cli": "^4.3.1",
-    "tailwindcss": "^4.3.1"
+    "@tailwindcss/vite": "^4.3.1",
+    "preact": "^10.29.2",
+    "tailwindcss": "^4.3.1",
+    "wxt": "^0.20.26"
   }
 }
