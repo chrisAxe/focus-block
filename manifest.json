@@ -8,8 +8,13 @@
     "storage",
     "alarms",
     "tabs",
-    "webNavigation"
+    "webNavigation",
+    "scripting"
   ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
+  "incognito": "spanning",
   "background": {
     "service_worker": "background.js"
   },
@@ -34,7 +39,8 @@
     {
       "resources": [
         "blocked.html", "blocked.js", "icons.js", "storage.js", "styles.css",
-        "presets/social.json", "presets/news.json", "presets/streaming.json"
+        "presets/social.json", "presets/news.json", "presets/streaming.json",
+        "presets/adult.json"
       ],
       "matches": ["<all_urls>"]
     }

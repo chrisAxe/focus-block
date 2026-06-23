@@ -1,8 +1,116 @@
-importScripts('storage.js', 'matching.js', 'schedule-engine.js');
+importScripts('storage.js', 'matching.js', 'schedule-engine.js', 'templates.js');
 
 const ALARM_NAME = 'focusblock-check';
 const DNR_RULE_START_ID = 1;
+const TIMER_SCRIPT_ID = 'focus-block-timer';
 let isUpdatingRules = false;
+
+// ─── Floating timer: active-session info ───
+
+// End timestamp of a schedule's current window (handles midnight crossing).
+function scheduleEndTimestamp(schedule, now) {
+  const [startH, startM] = schedule.startTime.split(':').map(Number);
+  const [endH, endM] = schedule.endTime.split(':').map(Number);
+  const startMin = startH * 60 + startM;
+  const endMin = endH * 60 + endM;
+  const curMin = now.getHours() * 60 + now.getMinutes();
+  const endDate = new Date(now);
+  endDate.setHours(endH, endM, 0, 0);
+  // Overnight window and we're past the start → ends tomorrow morning.
+  if (endMin <= startMin && curMin >= startMin) endDate.setDate(endDate.getDate() + 1);
+  if (endDate <= now) endDate.setDate(endDate.getDate() + 1);
+  return endDate.getTime();
+}
+
+// Soonest-ending currently-active session: focus session wins, else the
+// active schedule whose window ends next. Returns { active, endTime, label }.
+async function getActiveSessionInfo() {
+  const now = new Date();
+  const focusSession = await getFocusSession();
+  if (focusSession && focusSession.endTime > now.getTime()) {
+    return { active: true, endTime: focusSession.endTime, label: 'Focus Now' };
+  }
+  const schedules = await getSchedules();
+  let best = null;
+  for (const schedule of schedules) {
+    if (!isScheduleActive(schedule, now)) continue;
+    const end = scheduleEndTimestamp(schedule, now);
+    if (end > now.getTime() && (!best || end < best.endTime)) {
+      best = { active: true, endTime: end, label: schedule.name };
+    }
+  }
+  return best || { active: false, endTime: 0, label: '' };
+}
+
+// ─── Floating timer: content-script registration ───
+
+async function registerTimerContentScript() {
+  try {
+    const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [TIMER_SCRIPT_ID] });
+    if (existing && existing.length) return;
+  } catch { /* getRegistered unavailable — fall through to register */ }
+  try {
+    await chrome.scripting.registerContentScripts([{
+      id: TIMER_SCRIPT_ID,
+      js: ['content-timer.js'],
+      matches: ['<all_urls>'],
+      runAt: 'document_idle',
+      allFrames: false,
+      persistAcrossSessions: true
+    }]);
+  } catch { /* host permission missing or already registered */ }
+}
+
+async function unregisterTimerContentScript() {
+  try {
+    await chrome.scripting.unregisterContentScripts({ ids: [TIMER_SCRIPT_ID] });
+  } catch { /* not registered */ }
+}
+
+// Reconcile registration with the setting + the currently-granted permission.
+async function ensureTimerRegistration() {
+  const settings = await getSettings();
+  if (!settings.floatingTimer) { await unregisterTimerContentScript(); return; }
+  let has = false;
+  try { has = await chrome.permissions.contains({ origins: ['<all_urls>'] }); } catch { /* ignore */ }
+  if (has) {
+    await registerTimerContentScript();
+  } else {
+    // Setting says on but permission was revoked while we weren't running.
+    await unregisterTimerContentScript();
+    await saveSettings({ floatingTimer: false });
+  }
+}
+
+// Tell any injected overlays to re-query their state. Tabs without the
+// content script reject silently (lastError swallowed).
+async function broadcastTimerState() {
+  try {
+    const tabs = await chrome.tabs.query({});
+    for (const tab of tabs) {
+      if (!tab.id) continue;
+      chrome.tabs.sendMessage(tab.id, { type: 'timerStateChanged' }, () => { void chrome.runtime.lastError; });
+    }
+  } catch { /* ignore */ }
+}
+
+// ─── Live presets: re-sync bundled "live" lists on update ───
+
+async function refreshLivePresets() {
+  await loadPresets();
+  const lists = await getLists();
+  isUpdatingRules = true;
+  try {
+    for (const list of lists) {
+      if (list.origin === 'live' && list.presetKey && PRESETS[list.presetKey]) {
+        list.sites = [...PRESETS[list.presetKey].sites];
+        await saveList(list);
+      }
+    }
+  } finally {
+    isUpdatingRules = false;
+  }
+}
 
 async function updateBlockingRules() {
   isUpdatingRules = true;
@@ -200,11 +308,13 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === ALARM_NAME) {
     await updateBlockingRules();
     await recheckAllTabs();
+    await broadcastTimerState();
     scheduleNextAlarm();
   } else if (alarm.name === 'focusblock-focus-end') {
     await clearFocusSession();
     await updateBlockingRules();
     await recheckAllTabs();
+    await broadcastTimerState();
   } else if (alarm.name.startsWith('snooze-end-')) {
     const domain = alarm.name.replace('snooze-end-', '');
     const data = await getData();
@@ -287,6 +397,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       });
       await updateBlockingRules();
       await recheckAllTabs();
+      await broadcastTimerState();
       sendResponse({ success: true });
     })().catch(err => sendResponse({ error: err.message }));
     return true;
@@ -297,6 +408,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       chrome.alarms.clear('focusblock-focus-end');
       await updateBlockingRules();
       await recheckAllTabs();
+      await broadcastTimerState();
       sendResponse({ success: true });
     })().catch(err => sendResponse({ error: err.message }));
     return true;
@@ -375,6 +487,44 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     })().catch(err => sendResponse({ error: err.message }));
     return true;
   }
+  if (message.type === 'getTimerState') {
+    (async () => {
+      const settings = await getSettings();
+      if (!settings.floatingTimer) { sendResponse({ active: false }); return; }
+      sendResponse(await getActiveSessionInfo());
+    })().catch(err => sendResponse({ active: false, error: err.message }));
+    return true;
+  }
+  if (message.type === 'setFloatingTimer') {
+    (async () => {
+      const enabled = !!message.enabled;
+      if (enabled) {
+        // Only persist "on" if the host permission is actually held, so the
+        // setting can never claim enabled while no overlay is registered.
+        let has = false;
+        try { has = await chrome.permissions.contains({ origins: ['<all_urls>'] }); } catch { /* ignore */ }
+        await saveSettings({ floatingTimer: has });
+        if (has) await registerTimerContentScript();
+        await broadcastTimerState();
+        sendResponse({ success: has, needsPermission: !has });
+        return;
+      }
+      await saveSettings({ floatingTimer: false });
+      await unregisterTimerContentScript();
+      await broadcastTimerState();
+      sendResponse({ success: true });
+    })().catch(err => sendResponse({ error: err.message }));
+    return true;
+  }
+});
+
+// Self-heal if the user revokes host access from chrome://extensions.
+chrome.permissions.onRemoved.addListener(async (perms) => {
+  if (perms.origins && perms.origins.includes('<all_urls>')) {
+    await unregisterTimerContentScript();
+    await saveSettings({ floatingTimer: false });
+    await broadcastTimerState();
+  }
 });
 
 // Resume-on-re-enable: check commitment end times on startup
@@ -398,6 +548,10 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   await getData();
   await pullSyncedConfig();
   await checkCommitmentEndTimes();
+  if (details.reason === 'update') {
+    await refreshLivePresets();
+  }
+  await ensureTimerRegistration();
   await updateBlockingRules();
   scheduleNextAlarm();
   if (details.reason === 'install') {
@@ -411,6 +565,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
 chrome.runtime.onStartup.addListener(async () => {
   await pullSyncedConfig();
   await checkCommitmentEndTimes();
+  await ensureTimerRegistration();
   await updateBlockingRules();
   scheduleNextAlarm();
 });
